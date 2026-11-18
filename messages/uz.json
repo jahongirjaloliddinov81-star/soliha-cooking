@@ -1,0 +1,147 @@
+{
+  "meta": {
+    "siteName": "SOLIHA COOKING",
+    "defaultTitle": "SOLIHA COOKING — TORTlar olami!",
+    "defaultDescription": "Uchqo'rg'ondagi qandolatchilik, tortlar va kafe. Halol va pokiza! Sifat, birinchi o'rinda!"
+  },
+  "common": {
+    "since": "{year}-yildan beri",
+    "language": "Til",
+    "loading": "Yuklanmoqda…",
+    "save": "Saqlash",
+    "cancel": "Bekor qilish",
+    "close": "Yopish",
+    "back": "Orqaga",
+    "retry": "Qayta urinish",
+    "phone": "Telefon",
+    "address": "Manzil",
+    "callUs": "Qo'ng'iroq qilish",
+    "demoBadge": "Namuna",
+    "demoNotice": "Bu namunaviy ma'lumot. Haqiqiy mahsulotlar tez orada qo'shiladi.",
+    "skipToContent": "Asosiy qismga o'tish",
+    "openMenu": "Menyuni ochish",
+    "closeMenu": "Menyuni yopish"
+  },
+  "nav": {
+    "home": "Bosh sahifa",
+    "account": "Kabinet",
+    "login": "Kirish",
+    "logout": "Chiqish"
+  },
+  "home": {
+    "orderNow": "Buyurtma berish",
+    "exploreMenu": "Menyuni ko'rish",
+    "foundationTitle": "Sayt qurilmoqda",
+    "foundationBody": "Biz yangi sayt ustida ishlayapmiz. Hozircha buyurtma uchun telefon yoki Telegram orqali bog'laning.",
+    "slogan": "Halol va pokiza! Sifat, birinchi o'rinda!"
+  },
+  "footer": {
+    "contacts": "Aloqa",
+    "followUs": "Bizni kuzating",
+    "workingHours": "Ish vaqti",
+    "hoursNotSet": "Ish vaqti tez orada e'lon qilinadi",
+    "rights": "© {year} SOLIHA COOKING. Barcha huquqlar himoyalangan.",
+    "privacy": "Maxfiylik siyosati",
+    "terms": "Foydalanish shartlari",
+    "telegramChannel": "Telegram kanal",
+    "telegramAdmin": "Telegram administrator",
+    "openMap": "Xaritada ochish"
+  },
+  "auth": {
+    "loginTitle": "Hisobga kirish",
+    "loginSubtitle": "Email va parolingizni kiriting",
+    "email": "Email",
+    "password": "Parol",
+    "submit": "Kirish",
+    "invalidCredentials": "Email yoki parol noto'g'ri",
+    "tooManyAttempts": "Juda ko'p urinish. Birozdan so'ng qayta urinib ko'ring.",
+    "notConfigured": "Tizim hali sozlanmagan: Supabase ulanish ma'lumotlari kiritilmagan."
+  },
+  "validation": {
+    "required": "Bu maydon to'ldirilishi shart",
+    "email": "Email manzil noto'g'ri",
+    "phone": "Telefon raqami noto'g'ri. Masalan: +998 90 123 45 67",
+    "minLength": "Kamida {min} ta belgi kiriting",
+    "maxLength": "Ko'pi bilan {max} ta belgi"
+  },
+  "errors": {
+    "generic": "Xatolik yuz berdi. Iltimos, qayta urinib ko'ring.",
+    "notFoundTitle": "Sahifa topilmadi",
+    "notFoundBody": "Siz qidirgan sahifa mavjud emas yoki ko'chirilgan.",
+    "forbidden": "Sizda bu bo'limga kirish huquqi yo'q.",
+    "goHome": "Bosh sahifaga qaytish"
+  },
+  "orderStatus": {
+    "received": "Buyurtma qabul qilindi",
+    "pending_confirmation": "Tasdiqlash kutilmoqda",
+    "confirmed": "Tasdiqlandi",
+    "preparing": "Tayyorlanmoqda",
+    "ready": "Tayyor",
+    "handed_to_courier": "Yetkazib beruvchiga topshirildi",
+    "on_the_way": "Yo'lda",
+    "delivered": "Yetkazib berildi",
+    "picked_up": "Olib ketildi",
+    "cancelled": "Bekor qilindi"
+  },
+  "customCakeStatus": {
+    "new": "Yangi so'rov",
+    "under_review": "Ko'rib chiqilmoqda",
+    "waiting_customer": "Mijoz javobi kutilmoqda",
+    "quoted": "Narx taklif qilindi",
+    "accepted": "Qabul qilindi",
+    "in_production": "Tayyorlanmoqda",
+    "ready": "Tayyor",
+    "delivered": "Yetkazib berildi",
+    "rejected": "Rad etildi",
+    "cancelled": "Bekor qilindi"
+  },
+  "reservationStatus": {
+    "pending": "Tasdiqlash kutilmoqda",
+    "confirmed": "Tasdiqlandi",
+    "rejected": "Rad etildi",
+    "cancelled": "Bekor qilindi",
+    "arrived": "Mehmon keldi",
+    "completed": "Yakunlandi",
+    "no_show": "Kelmadi"
+  },
+  "roles": {
+    "super_admin": "Bosh administrator",
+    "admin": "Administrator",
+    "order_manager": "Buyurtmalar menejeri",
+    "kitchen": "Oshxona xodimi",
+    "delivery": "Kuryer"
+  },
+  "admin": {
+    "title": "Boshqaruv paneli",
+    "overview": "Umumiy ko'rinish",
+    "signedInAs": "{name} sifatida kirdingiz",
+    "toSite": "Saytga o'tish",
+    "foundationNotice": "Boshqaruv bo'limlari keyingi bosqichlarda qo'shiladi. Hozircha kirish va huquqlar tizimi ishlaydi.",
+    "yourRoles": "Sizning rollaringiz"
+  },
+  "kitchen": {
+    "title": "Oshxona",
+    "foundationNotice": "Oshxona paneli 5-bosqichda to'liq ishga tushadi."
+  },
+  "adminNav": {
+    "overview": "Umumiy ko'rinish",
+    "orders": "Buyurtmalar",
+    "customCakes": "Maxsus tortlar",
+    "reservations": "Bandlovlar",
+    "products": "Mahsulotlar",
+    "categories": "Kategoriyalar",
+    "customers": "Mijozlar",
+    "delivery": "Yetkazib berish",
+    "discounts": "Chegirmalar",
+    "gallery": "Galereya",
+    "reviews": "Sharhlar",
+    "content": "Sayt matnlari",
+    "notifications": "Bildirishnomalar",
+    "staff": "Xodimlar",
+    "settings": "Sozlamalar"
+  },
+  "designSystem": {
+    "title": "Dizayn tizimi",
+    "note": "Faqat ishlab chiqish rejimida ko'rinadi."
+  }
+}

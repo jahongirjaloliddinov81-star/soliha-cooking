@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* =============================================================================
+   SOLIHA COOKING — DESIGN SYSTEM TOKENS
+   Palette (from brand brief):
+     Champagne gold #C9A45C · Warm cream #FFF5E8 · Ivory #FAF6F0
+     Dark chocolate #261A18 · Elegant burgundy #721F35 · Soft blush #EAC7C7
+   Usage rules (keep it premium — don't use every color everywhere):
+     • Ivory/cream = page backgrounds. White = cards/surfaces.
+     • Chocolate = text and dark sections (hero overlays, footer).
+     • Burgundy = primary actions (Buyurtma berish), links, focus.
+     • Gold = accents only: thin lines, icons, badges, "Since 2020", hover glints.
+     • Blush = soft highlights (favorites, custom-cake section tint). Sparingly.
+   ========================================================================== */
+
+@theme {
+  /* Brand scales */
+  --color-gold-50: #fbf6ec;
+  --color-gold-100: #f5ead2;
+  --color-gold-200: #ebd5a6;
+  --color-gold-300: #dfbd7c;
+  --color-gold-400: #d4ad67;
+  --color-gold-500: #c9a45c;
+  --color-gold-600: #b08a43;
+  --color-gold-700: #8c6c33;
+  --color-gold-800: #67502a;
+  --color-gold-900: #463720;
+
+  --color-burgundy-50: #fbf0f3;
+  --color-burgundy-100: #f5dce3;
+  --color-burgundy-200: #e9b5c3;
+  --color-burgundy-300: #d5849b;
+  --color-burgundy-400: #b04f6c;
+  --color-burgundy-500: #8f2c48;
+  --color-burgundy-600: #721f35;
+  --color-burgundy-700: #5c1829;
+  --color-burgundy-800: #44121f;
+  --color-burgundy-900: #2d0c14;
+
+  --color-chocolate-50: #f6f2f1;
+  --color-chocolate-100: #e8dfdc;
+  --color-chocolate-200: #cfc0bb;
+  --color-chocolate-300: #a99490;
+  --color-chocolate-400: #7d6662;
+  --color-chocolate-500: #5a4541;
+  --color-chocolate-600: #43322f;
+  --color-chocolate-700: #352724;
+  --color-chocolate-800: #2c1f1d;
+  --color-chocolate-900: #261a18;
+  --color-chocolate-950: #170f0e;
+
+  --color-blush-50: #fcf5f5;
+  --color-blush-100: #f6e6e6;
+  --color-blush-200: #eac7c7;
+  --color-blush-300: #dca6a6;
+
+  --color-cream: #fff5e8;
+  --color-ivory: #faf6f0;
+
+  /* Semantic tokens */
+  --color-background: var(--color-ivory);
+  --color-surface: #ffffff;
+  --color-surface-muted: var(--color-cream);
+  --color-foreground: var(--color-chocolate-900);
+  --color-muted: var(--color-chocolate-400);
+  --color-border: #ece3d6;
+  --color-primary: var(--color-burgundy-600);
+  --color-primary-hover: var(--color-burgundy-700);
+  --color-primary-foreground: #ffffff;
+  --color-accent: var(--color-gold-500);
+  --color-ring: var(--color-gold-500);
+  --color-success: #2f7d4f;
+  --color-warning: #b7791f;
+  --color-danger: #b42318;
+  --color-info: #2f5d8a;
+
+  /* Typography — self-hosted, Latin + Cyrillic (Uzbek & Russian) */
+  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-sans: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
+
+  /* Radii & shadows (warm-tinted, never grey) */
+  --radius-card: 1.25rem;
+  --radius-pill: 999px;
+  --shadow-soft: 0 1px 2px rgb(38 26 24 / 0.04), 0 8px 24px -12px rgb(38 26 24 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(38 26 24 / 0.05), 0 24px 48px -20px rgb(38 26 24 / 0.28);
+  --shadow-gold: 0 10px 30px -12px rgb(201 164 92 / 0.55);
+
+  /* Motion */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-gold-200);
+    color: var(--color-chocolate-900);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  /* Thin gold rule used under section eyebrows */
+  .gold-rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-gold-500), transparent);
+  }
+  /* Subtle glass — only on top of imagery (header over hero, floating chips) */
+  .glass {
+    background: rgb(255 255 255 / 0.62);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 0.55);
+  }
+  .glass-dark {
+    background: rgb(38 26 24 / 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .skeleton {
+    background: linear-gradient(90deg, var(--color-cream) 0%, #fff 40%, var(--color-cream) 80%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .text-gold-gradient {
+    background: linear-gradient(135deg, var(--color-gold-300), var(--color-gold-600) 60%, var(--color-gold-400));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
