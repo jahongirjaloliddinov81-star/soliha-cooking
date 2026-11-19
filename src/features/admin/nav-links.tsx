@@ -1,10 +1,10 @@
 "use client";
 
-import { Bell, Cake, CalendarDays, ChefHat, FileText, Folder, Gauge, History, Image as ImageIcon, Mail, Package, Percent, Receipt, Settings, ShieldCheck, Star, Truck, Users } from "lucide-react";
+import { Bell, Cake, CalendarDays, ChefHat, FileText, Folder, Gauge, History, Image as ImageIcon, Mail, Package, Percent, Receipt, Settings, ShieldCheck, Star, Truck, Users , UtensilsCrossed, Megaphone, MapPin, Briefcase, CircleHelp} from "lucide-react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 
-const ICONS = { gauge: Gauge, receipt: Receipt, chef: ChefHat, cake: Cake, calendar: CalendarDays, truck: Truck, users: Users, mail: Mail, star: Star, package: Package, folder: Folder, percent: Percent, image: ImageIcon, text: FileText, bell: Bell, shield: ShieldCheck, settings: Settings, history: History } as const;
+const ICONS = { gauge: Gauge, receipt: Receipt, chef: ChefHat, cake: Cake, calendar: CalendarDays, truck: Truck, users: Users, mail: Mail, star: Star, package: Package, folder: Folder, percent: Percent, image: ImageIcon, text: FileText, bell: Bell, shield: ShieldCheck, settings: Settings, history: History, utensils: UtensilsCrossed, megaphone: Megaphone, map: MapPin, briefcase: Briefcase, help: CircleHelp } as const;
 
 export function AdminNavLinks({ items }: { items: { href: string; label: string; icon: string; badge?: number }[] }) {
   const pathname = usePathname();

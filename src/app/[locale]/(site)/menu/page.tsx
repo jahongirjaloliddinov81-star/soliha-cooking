@@ -1,7 +1,13 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Suspense } from "react";
-import { Container, Skeleton } from "@/components/ui/primitives";
+import { LayoutGrid } from "lucide-react";
+import Image from "next/image";
+import { PageShell } from "@/components/layout/page-shell";
+import { Skeleton } from "@/components/ui/primitives";
+import { Link } from "@/i18n/navigation";
+import { imageUrl } from "@/lib/images";
+import { cn } from "@/lib/utils";
 import { CatalogFilters } from "@/features/catalog/catalog-filters";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import type { Locale } from "@/i18n/routing";
@@ -42,18 +48,55 @@ export default async function MenuPage({ params, searchParams }: PageProps<"/[lo
   const [categories, products, favorites] = await Promise.all([getCategories(), getProducts(filters), getFavoriteIds()]);
   const activeCat = categories.find((c) => c.slug === filters.category);
 
+  const title = activeCat ? tr(activeCat.name, locale) : t("title");
+  const words = title.split(" ");
+  const tail = words.length > 1 ? words.pop() : undefined;
+
   return (
-    <Container className="py-12 sm:py-16">
-      <header className="mb-10 max-w-2xl">
-        <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold-600">{t("eyebrow")}</p>
-        <h1 className="mt-3 font-display text-5xl font-semibold sm:text-6xl">{activeCat ? tr(activeCat.name, locale) : t("title")}</h1>
-        <p className="mt-3 text-lg text-muted">{activeCat?.description ? tr(activeCat.description, locale) : t("lead")}</p>
-      </header>
-      <Suspense fallback={<Skeleton className="h-28" />}>
-        <CatalogFilters categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} />
-      </Suspense>
-      <p className="mb-6 mt-8 text-sm text-muted" aria-live="polite">{t("resultCount", { count: products.length })}</p>
-      <ProductGrid products={products} favorites={favorites} />
-    </Container>
+    <PageShell
+      crumbs={activeCat ? [{ href: "/menu", label: t("title") }, { label: title }] : [{ label: t("title") }]}
+      a={words.join(" ")}
+      b={tail}
+      lead={activeCat?.description ? tr(activeCat.description, locale) : t("lead")}
+    >
+      <div className="grid gap-8 lg:grid-cols-[17rem_1fr]">
+        <aside className="hidden lg:block" aria-label={t("categoriesLabel")}>
+          <nav className="sticky top-24 space-y-1.5 rounded-[1.5rem] bg-blush-50 p-3">
+            <Link
+              href="/menu"
+              aria-current={!activeCat ? "page" : undefined}
+              className={cn("flex items-center gap-3 rounded-2xl p-2 pr-3 text-sm font-bold transition-colors", !activeCat ? "bg-gold-500" : "hover:bg-white")}
+            >
+              <span className="inline-flex size-11 items-center justify-center rounded-xl bg-white"><LayoutGrid className="size-5 text-gold-700" aria-hidden /></span>
+              {t("allCategories")}
+            </Link>
+            {categories.map((c) => {
+              const img = imageUrl(c.image_path);
+              const on = activeCat?.id === c.id;
+              return (
+                <Link
+                  key={c.id}
+                  href={`/menu?category=${c.slug}`}
+                  aria-current={on ? "page" : undefined}
+                  className={cn("flex items-center gap-3 rounded-2xl p-2 pr-3 text-sm font-bold transition-colors", on ? "bg-gold-500" : "hover:bg-white")}
+                >
+                  <span className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-white">
+                    {img && <Image src={img} alt="" fill sizes="44px" className="object-cover" />}
+                  </span>
+                  <span className="line-clamp-2 leading-tight">{tr(c.name, locale)}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+        <div className="min-w-0">
+          <Suspense fallback={<Skeleton className="h-28" />}>
+            <CatalogFilters sidebar categories={categories.map((c) => ({ slug: c.slug, name: c.name }))} />
+          </Suspense>
+          <p className="mb-5 mt-6 text-sm font-semibold text-chocolate-400" aria-live="polite">{t("resultCount", { count: products.length })}</p>
+          <ProductGrid products={products} favorites={favorites} cols="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 2xl:grid-cols-4" />
+        </div>
+      </div>
+    </PageShell>
   );
 }

@@ -1,61 +1,63 @@
 @import "tailwindcss";
 
 /* =============================================================================
-   SOLIHA COOKING — DESIGN SYSTEM TOKENS
-   Palette (from brand brief):
-     Champagne gold #C9A45C · Warm cream #FFF5E8 · Ivory #FAF6F0
-     Dark chocolate #261A18 · Elegant burgundy #721F35 · Soft blush #EAC7C7
-   Usage rules (keep it premium — don't use every color everywhere):
-     • Ivory/cream = page backgrounds. White = cards/surfaces.
-     • Chocolate = text and dark sections (hero overlays, footer).
-     • Burgundy = primary actions (Buyurtma berish), links, focus.
-     • Gold = accents only: thin lines, icons, badges, "Since 2020", hover glints.
-     • Blush = soft highlights (favorites, custom-cake section tint). Sparingly.
+   SOLIHA COOKING — DESIGN SYSTEM TOKENS (v2, "patisserie gold")
+   A clean, bright bakery language: light page, white rounded sheets, a warm
+   champagne-gold accent and near-black ink. Big two-tone serif headlines
+   (ink + gold), soft beige pill controls.
+     Gold #DCC38B · Beige #F3EBDD · Page #F4F3F0 · Ink #1A1A1A
+   The historic token names are kept (burgundy = primary ink actions,
+   chocolate = text scale, blush = beige tint) so every existing screen,
+   including admin, picks up the new look without per-page rewrites.
    ========================================================================== */
 
 @theme {
-  /* Brand scales */
-  --color-gold-50: #fbf6ec;
-  --color-gold-100: #f5ead2;
-  --color-gold-200: #ebd5a6;
-  --color-gold-300: #dfbd7c;
-  --color-gold-400: #d4ad67;
-  --color-gold-500: #c9a45c;
-  --color-gold-600: #b08a43;
-  --color-gold-700: #8c6c33;
-  --color-gold-800: #67502a;
-  --color-gold-900: #463720;
+  /* Gold — the brand accent */
+  --color-gold-50: #fcf8ef;
+  --color-gold-100: #f7eedb;
+  --color-gold-200: #efdfb9;
+  --color-gold-300: #e7d2a2;
+  --color-gold-400: #e1ca95;
+  --color-gold-500: #dcc38b;
+  --color-gold-600: #b99c5c;
+  --color-gold-700: #8f763f;
+  --color-gold-800: #66552f;
+  --color-gold-900: #463b22;
 
-  --color-burgundy-50: #fbf0f3;
-  --color-burgundy-100: #f5dce3;
-  --color-burgundy-200: #e9b5c3;
-  --color-burgundy-300: #d5849b;
-  --color-burgundy-400: #b04f6c;
-  --color-burgundy-500: #8f2c48;
-  --color-burgundy-600: #721f35;
-  --color-burgundy-700: #5c1829;
-  --color-burgundy-800: #44121f;
-  --color-burgundy-900: #2d0c14;
+  /* "burgundy" = primary ink (buttons, links, focus) */
+  --color-burgundy-50: #f5f5f4;
+  --color-burgundy-100: #e9e8e6;
+  --color-burgundy-200: #d4d2ce;
+  --color-burgundy-300: #a9a6a0;
+  --color-burgundy-400: #6f6c67;
+  --color-burgundy-500: #3d3b38;
+  --color-burgundy-600: #1d1c1b;
+  --color-burgundy-700: #000000;
+  --color-burgundy-800: #000000;
+  --color-burgundy-900: #000000;
 
-  --color-chocolate-50: #f6f2f1;
-  --color-chocolate-100: #e8dfdc;
-  --color-chocolate-200: #cfc0bb;
-  --color-chocolate-300: #a99490;
-  --color-chocolate-400: #7d6662;
-  --color-chocolate-500: #5a4541;
-  --color-chocolate-600: #43322f;
-  --color-chocolate-700: #352724;
-  --color-chocolate-800: #2c1f1d;
-  --color-chocolate-900: #261a18;
-  --color-chocolate-950: #170f0e;
+  /* "chocolate" = text & dark surfaces (warm neutral) */
+  --color-chocolate-50: #f6f5f3;
+  --color-chocolate-100: #e9e7e3;
+  --color-chocolate-200: #d3cfc8;
+  --color-chocolate-300: #aaa49b;
+  --color-chocolate-400: #77716a;
+  --color-chocolate-500: #57524c;
+  --color-chocolate-600: #403c37;
+  --color-chocolate-700: #2e2b28;
+  --color-chocolate-800: #232120;
+  --color-chocolate-900: #1a1a1a;
+  --color-chocolate-950: #0f0f0f;
 
-  --color-blush-50: #fcf5f5;
-  --color-blush-100: #f6e6e6;
-  --color-blush-200: #eac7c7;
-  --color-blush-300: #dca6a6;
+  /* "blush" = soft beige tints */
+  --color-blush-50: #fbf8f2;
+  --color-blush-100: #f6efe2;
+  --color-blush-200: #ece0c9;
+  --color-blush-300: #e0cfae;
 
-  --color-cream: #fff5e8;
-  --color-ivory: #faf6f0;
+  --color-cream: #f3ebdd;
+  --color-ivory: #f4f3f0;
+  --color-beige: #f3ebdd;
 
   /* Semantic tokens */
   --color-background: var(--color-ivory);
@@ -63,32 +65,37 @@
   --color-surface-muted: var(--color-cream);
   --color-foreground: var(--color-chocolate-900);
   --color-muted: var(--color-chocolate-400);
-  --color-border: #ece3d6;
+  --color-border: #e8e4dc;
   --color-primary: var(--color-burgundy-600);
   --color-primary-hover: var(--color-burgundy-700);
   --color-primary-foreground: #ffffff;
   --color-accent: var(--color-gold-500);
-  --color-ring: var(--color-gold-500);
+  --color-ring: var(--color-gold-600);
   --color-success: #2f7d4f;
   --color-warning: #b7791f;
   --color-danger: #b42318;
   --color-info: #2f5d8a;
 
   /* Typography — self-hosted, Latin + Cyrillic (Uzbek & Russian) */
-  --font-display: "Cormorant Garamond", "Times New Roman", serif;
+  --font-display: "Merriweather", Georgia, "Times New Roman", serif;
   --font-sans: "Manrope Variable", "Segoe UI", system-ui, sans-serif;
 
   /* Radii & shadows (warm-tinted, never grey) */
-  --radius-card: 1.25rem;
+  --radius-card: 1.5rem;
+  --radius-sheet: 2rem;
   --radius-pill: 999px;
-  --shadow-soft: 0 1px 2px rgb(38 26 24 / 0.04), 0 8px 24px -12px rgb(38 26 24 / 0.12);
-  --shadow-lift: 0 2px 4px rgb(38 26 24 / 0.05), 0 24px 48px -20px rgb(38 26 24 / 0.28);
-  --shadow-gold: 0 10px 30px -12px rgb(201 164 92 / 0.55);
+  --shadow-soft: 0 1px 2px rgb(26 26 26 / 0.04), 0 8px 24px -12px rgb(26 26 26 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(26 26 26 / 0.05), 0 24px 48px -20px rgb(26 26 26 / 0.28);
+  --shadow-gold: 0 10px 30px -12px rgb(220 195 139 / 0.7);
 
   /* Motion */
   --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
   --animate-shimmer: shimmer 1.6s linear infinite;
 
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
   @keyframes shimmer {
     from { background-position: -200% 0; }
     to { background-position: 200% 0; }
@@ -118,7 +125,7 @@
   }
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
     text-wrap: balance;
   }
   ::selection {
@@ -146,7 +153,7 @@
     border: 1px solid rgb(255 255 255 / 0.55);
   }
   .glass-dark {
-    background: rgb(38 26 24 / 0.55);
+    background: rgb(26 26 26 / 0.55);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
     border: 1px solid rgb(255 255 255 / 0.08);
@@ -162,6 +169,52 @@
     background-clip: text;
     color: transparent;
   }
+
+  /* White rounded "sheet" that holds a page section on the light background */
+  .sheet {
+    background: #fff;
+    border-radius: var(--radius-sheet);
+  }
+  /* Beige pill control (chips, header pills, breadcrumbs, secondary buttons) */
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-beige);
+    color: var(--color-chocolate-900);
+    font-weight: 600;
+    transition: background-color 0.2s, color 0.2s, transform 0.2s;
+  }
+  .pill:hover { background: var(--color-gold-200); }
+  .pill-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-gold-500);
+    color: var(--color-chocolate-900);
+    font-weight: 700;
+    transition: background-color 0.2s, transform 0.2s, box-shadow 0.2s;
+  }
+  .pill-gold:hover { background: var(--color-gold-400); box-shadow: var(--shadow-gold); }
+  .pill-ink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-chocolate-900);
+    color: #fff;
+    font-weight: 700;
+    transition: background-color 0.2s, transform 0.2s;
+  }
+  .pill-ink:hover { background: #000; }
+  /* Gold half of a two-tone headline */
+  .tone-gold { color: var(--color-gold-500); }
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
 }
 
 /* =============================================================================
@@ -176,7 +229,7 @@
 select:not([multiple]):not([size]) {
   -webkit-appearance: none;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b08a43' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b99c5c' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.9rem center;
   background-size: 1rem;
@@ -190,7 +243,7 @@ select:not([multiple]):not([size]):hover:not(:disabled) {
 select:not([multiple]):not([size]):focus-visible {
   outline: none;
   border-color: var(--color-gold-500);
-  box-shadow: 0 0 0 3px rgb(201 164 92 / 0.25);
+  box-shadow: 0 0 0 3px rgb(220 195 139 / 0.45);
 }
 select:disabled {
   cursor: not-allowed;
@@ -212,7 +265,7 @@ select:disabled {
   }
   select:not([multiple]):not([size]):open {
     border-color: var(--color-gold-500);
-    box-shadow: 0 0 0 3px rgb(201 164 92 / 0.2);
+    box-shadow: 0 0 0 3px rgb(220 195 139 / 0.4);
   }
   select::picker(select) {
     margin-block: 0.5rem;

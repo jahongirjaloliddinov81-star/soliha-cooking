@@ -31,13 +31,15 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
     const { count } = await build(db.from(table).select("id", { count: "exact", head: true }).eq("business_id", business.id));
     return count ?? 0;
   };
-  const [newOrders, newCakes, pendingRes, newMessages] = await Promise.all([
+  const [newOrders, newCakes, pendingRes, newMessages, newCatering, newApps] = await Promise.all([
     can(user.roles, "orders.manage") ? badge("orders", (q) => q.in("status", ["received", "pending_confirmation"])) : 0,
     can(user.roles, "customCakes.manage") ? badge("custom_cake_requests", (q) => q.in("status", ["new", "accepted"])) : 0,
     can(user.roles, "reservations.manage") ? badge("reservations", (q) => q.eq("status", "pending")) : 0,
     can(user.roles, "messages.view") ? badge("contact_messages", (q) => q.is("handled_at", null)) : 0,
+    can(user.roles, "orders.manage") ? badge("catering_requests", (q) => q.eq("status", "new")) : 0,
+    can(user.roles, "content.manage") ? badge("job_applications", (q) => q.eq("status", "new")) : 0,
   ]);
-  const badges: Record<string, number> = { "/admin/orders": newOrders, "/admin/custom-cakes": newCakes, "/admin/reservations": pendingRes, "/admin/messages": newMessages };
+  const badges: Record<string, number> = { "/admin/orders": newOrders, "/admin/custom-cakes": newCakes, "/admin/reservations": pendingRes, "/admin/messages": newMessages, "/admin/catering": newCatering, "/admin/careers": newApps };
   const items = adminNav.filter((i) => can(user.roles, i.capability)).map((i) => ({ href: i.href, icon: i.icon, label: tn(i.labelKey as never), badge: badges[i.href] }));
 
   return (

@@ -14,7 +14,7 @@ import { searchSuggestions } from "@/server/actions/search";
 
 type Cat = { slug: string; name: I18nText };
 
-export function CatalogFilters({ categories }: { categories: Cat[] }) {
+export function CatalogFilters({ categories, sidebar }: { categories: Cat[]; sidebar?: boolean }) {
   const t = useTranslations("catalog");
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -83,9 +83,9 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
               placeholder={t("searchPlaceholder")}
               aria-label={t("searchPlaceholder")}
               maxLength={60}
-              className="h-13 w-full rounded-pill border border-border bg-white pl-12 pr-28 text-[0.95rem] shadow-soft focus:border-gold-500 focus:outline-none focus:ring-4 focus:ring-gold-500/15"
+              className="h-13 w-full rounded-pill border border-transparent bg-beige pl-12 pr-28 text-[0.95rem] focus:border-gold-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-gold-500/20"
             />
-            <button type="submit" className="absolute right-1.5 top-1/2 h-10 -translate-y-1/2 rounded-pill bg-burgundy-600 px-5 text-sm font-semibold text-white hover:bg-burgundy-700">
+            <button type="submit" className="pill-gold absolute right-1.5 top-1/2 h-10 -translate-y-1/2 px-5 text-sm">
               {t("search")}
             </button>
           </form>
@@ -112,7 +112,7 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
             value={sp.get("sort") ?? ""}
             onChange={(e) => update({ sort: e.target.value || null })}
             aria-label={t("sortLabel")}
-            className="h-13 rounded-pill border border-border bg-white px-5 text-sm font-semibold shadow-soft focus:border-gold-500 focus:outline-none"
+            className="h-13 rounded-pill border border-transparent bg-beige px-5 text-sm font-semibold focus:border-gold-500 focus:outline-none"
           >
             <option value="">{t("sortDefault")}</option>
             <option value="popular">{t("sortPopular")}</option>
@@ -125,18 +125,18 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
             type="button"
             onClick={() => setPanel((p) => !p)}
             aria-expanded={panel}
-            className="inline-flex h-13 items-center gap-2 rounded-pill border border-border bg-white px-5 text-sm font-semibold shadow-soft hover:border-gold-500"
+            className={cn("inline-flex h-13 items-center gap-2 rounded-pill px-5 text-sm font-semibold transition-colors", panel ? "bg-chocolate-900 text-white" : "bg-beige hover:bg-gold-200")}
           >
             <SlidersHorizontal className="size-4" aria-hidden /> {t("filters")}
           </button>
         </div>
       </div>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+      <div className={cn("-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]", sidebar && "lg:hidden")}>
         <button
           type="button"
           onClick={() => update({ category: null })}
-          className={cn("shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors", !active ? "bg-chocolate-900 text-white" : "bg-white text-chocolate-700 shadow-soft hover:text-burgundy-600")}
+          className={cn("shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors", !active ? "bg-gold-500 text-chocolate-900" : "bg-beige text-chocolate-700 hover:bg-gold-200")}
         >
           {t("allCategories")}
         </button>
@@ -146,7 +146,7 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
             type="button"
             onClick={() => update({ category: c.slug })}
             aria-pressed={active === c.slug}
-            className={cn("shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors", active === c.slug ? "bg-chocolate-900 text-white" : "bg-white text-chocolate-700 shadow-soft hover:text-burgundy-600")}
+            className={cn("shrink-0 rounded-pill px-4 py-2 text-sm font-semibold transition-colors", active === c.slug ? "bg-gold-500 text-chocolate-900" : "bg-beige text-chocolate-700 hover:bg-gold-200")}
           >
             {tr(c.name, locale)}
           </button>
@@ -154,7 +154,7 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
       </div>
 
       {panel && (
-        <div className="grid gap-4 rounded-[var(--radius-card)] border border-border bg-white p-5 shadow-soft md:grid-cols-[1fr_auto] md:items-end">
+        <div className="grid gap-4 rounded-[1.5rem] bg-blush-50 p-5 md:grid-cols-[1fr_auto] md:items-end">
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-sm font-semibold">
               {t("priceFrom")}
@@ -177,7 +177,7 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => update({ [x.key]: on ? null : "1" })}
-                  className={cn("rounded-pill border px-4 py-2 text-sm font-semibold", on ? "border-burgundy-600 bg-burgundy-50 text-burgundy-700" : "border-border hover:border-gold-500")}
+                  className={cn("rounded-pill border px-4 py-2 text-sm font-semibold", on ? "border-gold-500 bg-gold-500 text-chocolate-900" : "border-border bg-white hover:border-gold-500")}
                 >
                   {x.label}
                 </button>
@@ -188,7 +188,7 @@ export function CatalogFilters({ categories }: { categories: Cat[] }) {
       )}
 
       {[...sp.keys()].length > 0 && (
-        <button type="button" onClick={() => { setQ(""); setMin(""); setMax(""); start(() => router.replace(pathname, { scroll: false })); }} className="inline-flex items-center gap-1 text-sm font-semibold text-burgundy-600 hover:underline">
+        <button type="button" onClick={() => { setQ(""); setMin(""); setMax(""); start(() => router.replace(pathname, { scroll: false })); }} className="inline-flex items-center gap-1 text-sm font-semibold text-chocolate-600 hover:underline">
           <X className="size-4" aria-hidden /> {t("clearFilters")}
         </button>
       )}

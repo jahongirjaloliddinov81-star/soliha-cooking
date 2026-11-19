@@ -28,7 +28,7 @@ export function LanguageSwitcher({ tone = "dark", className }: { tone?: "dark" |
       aria-label={t("language")}
       className={cn(
         "inline-flex items-center rounded-pill p-0.5 text-xs font-bold",
-        tone === "light" ? "bg-white/10 text-white" : "bg-chocolate-900/5 text-chocolate-700",
+        tone === "light" ? "bg-white/10 text-white" : "h-11 bg-beige p-1 text-chocolate-700",
         pending && "opacity-60",
         className,
       )}
@@ -41,7 +41,7 @@ export function LanguageSwitcher({ tone = "dark", className }: { tone?: "dark" |
           aria-pressed={l === current}
           lang={l}
           className={cn(
-            "min-w-10 rounded-pill px-3 py-1.5 uppercase tracking-wider transition-colors",
+            "min-w-10 h-full rounded-pill px-3 py-1.5 uppercase tracking-wider transition-colors",
             l === current
               ? tone === "light"
                 ? "bg-white text-chocolate-900"

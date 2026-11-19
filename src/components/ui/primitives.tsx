@@ -54,9 +54,9 @@ export function SectionHeading({
   return (
     <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}>
       {eyebrow && (
-        <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-gold-600">{eyebrow}</p>
+        <p className="mb-3 text-xs font-bold uppercase tracking-[0.25em] text-gold-700">{eyebrow}</p>
       )}
-      <h2 className="font-display text-4xl font-semibold leading-tight sm:text-5xl">{title}</h2>
+      <h2 className="font-display text-3xl font-black leading-[1.12] tracking-tight sm:text-[2.75rem]">{title}</h2>
       {lead && <p className="mt-4 text-base leading-relaxed text-muted sm:text-lg">{lead}</p>}
     </div>
   );
@@ -90,4 +90,14 @@ export function FieldError({ id, children }: { id?: string; children?: ReactNode
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn("skeleton rounded-xl", className)} aria-hidden />;
+}
+
+/** Two-tone headline text: ink + gold (the brand's signature heading style). */
+export function TwoTone({ a, b, gold = "b" }: { a: ReactNode; b?: ReactNode; gold?: "a" | "b" }) {
+  return (
+    <>
+      <span className={gold === "a" ? "tone-gold" : undefined}>{a}</span>
+      {b != null && <> <span className={gold === "b" ? "tone-gold" : undefined}>{b}</span></>}
+    </>
+  );
 }

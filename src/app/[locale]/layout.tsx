@@ -1,7 +1,10 @@
 import "@fontsource-variable/manrope";
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
-import "@fontsource/cormorant-garamond/600-italic.css";
+import "@fontsource/merriweather/latin-400.css";
+import "@fontsource/merriweather/latin-700.css";
+import "@fontsource/merriweather/latin-900.css";
+import "@fontsource/merriweather/cyrillic-400.css";
+import "@fontsource/merriweather/cyrillic-700.css";
+import "@fontsource/merriweather/cyrillic-900.css";
 import "../globals.css";
 
 import type { Metadata, Viewport } from "next";

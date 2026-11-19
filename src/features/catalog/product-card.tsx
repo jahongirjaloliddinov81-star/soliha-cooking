@@ -1,37 +1,33 @@
 "use client";
 
-import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
-import { Eye, ShoppingBag } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Plus } from "lucide-react";
 import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/primitives";
 import { cart } from "@/features/cart/cart-store";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { imageUrl } from "@/lib/images";
-import { tr } from "@/lib/i18n/text";
+import { formatMoney, tr } from "@/lib/i18n/text";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/server/catalog";
-import { FavoriteButton, Price, Rating } from "./product-bits";
+import { FavoriteButton } from "./product-bits";
 import { effectivePrice } from "./price";
 
-/** Premium product card with a subtle 3D tilt (disabled for reduced motion / touch). */
+/** Product card: soft image well, pill badges, bold name, price and two clear actions. */
 export function ProductCard({ product, favored, priority }: { product: Product; favored: boolean; priority?: boolean }) {
   const t = useTranslations("catalog");
   const tc = useTranslations("common");
   const locale = useLocale() as Locale;
   const reduce = useReducedMotion();
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const rx = useSpring(useTransform(my, [0, 1], [5, -5]), { stiffness: 200, damping: 20 });
-  const ry = useSpring(useTransform(mx, [0, 1], [-6, 6]), { stiffness: 200, damping: 20 });
   const price = effectivePrice(product);
   const img = imageUrl(product.images[0]?.storage_path);
   const img2 = imageUrl(product.images[1]?.storage_path);
   const name = tr(product.name, locale);
   const orderable = product.is_available && product.is_orderable_online && !(product.track_stock && (product.stock_quantity ?? 0) <= 0);
   const discounted = price.current < price.original;
+  const href = `/product/${product.slug}`;
 
   function add() {
     const v = product.variants.length ? product.variants.find((x) => x.is_available) : null;
@@ -49,20 +45,11 @@ export function ProductCard({ product, favored, priority }: { product: Product; 
 
   return (
     <motion.article
-      style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      onPointerMove={(e) => {
-        if (e.pointerType !== "mouse") return;
-        const r = e.currentTarget.getBoundingClientRect();
-        mx.set((e.clientX - r.left) / r.width);
-        my.set((e.clientY - r.top) / r.height);
-      }}
-      onPointerLeave={() => {
-        mx.set(0.5);
-        my.set(0.5);
-      }}
-      className="group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-white shadow-soft transition-shadow duration-500 hover:shadow-lift"
+      whileHover={reduce ? undefined : { y: -4 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
+      className="group relative flex h-full flex-col rounded-[1.75rem] bg-white p-3 shadow-[0_1px_0_rgb(26_26_26/0.04)] transition-shadow duration-500 hover:shadow-lift"
     >
-      <Link href={`/product/${product.slug}`} className="relative block aspect-[4/3.4] overflow-hidden bg-cream">
+      <Link href={href} className="relative block aspect-square overflow-hidden rounded-[1.35rem] bg-blush-50">
         {img ? (
           <>
             <Image
@@ -70,58 +57,49 @@ export function ProductCard({ product, favored, priority }: { product: Product; 
               alt={name}
               fill
               priority={priority}
-              sizes="(min-width:1280px) 25vw, (min-width:768px) 33vw, (min-width:480px) 50vw, 100vw"
-              className={cn("object-cover transition-all duration-700 ease-[var(--ease-luxe)] group-hover:scale-105", img2 && "group-hover:opacity-0")}
+              sizes="(min-width:1280px) 22vw, (min-width:768px) 30vw, 50vw"
+              className={cn("object-cover transition-all duration-700 ease-[var(--ease-luxe)] group-hover:scale-[1.06]", img2 && "group-hover:opacity-0")}
             />
-            {img2 && (
-              <Image src={img2} alt="" fill sizes="(min-width:1280px) 25vw, 50vw" className="scale-105 object-cover opacity-0 transition-all duration-700 group-hover:scale-100 group-hover:opacity-100" />
-            )}
+            {img2 && <Image src={img2} alt="" fill sizes="(min-width:1280px) 22vw, 50vw" className="scale-105 object-cover opacity-0 transition-all duration-700 group-hover:scale-100 group-hover:opacity-100" />}
           </>
         ) : (
-          <div className="flex h-full items-center justify-center font-display text-3xl text-gold-500/60">SOLIHA</div>
+          <div className="flex h-full items-center justify-center font-display text-2xl font-black text-gold-500/70">SOLIHA</div>
         )}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-chocolate-950/30 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-          {product.is_new && <Badge tone="gold">{t("new")}</Badge>}
-          {discounted && <Badge tone="burgundy">-{Math.round((1 - price.current / price.original) * 100)}%</Badge>}
-          {product.is_demo && <Badge className="bg-white/90">{tc("demoBadge")}</Badge>}
+        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+          {product.is_new && <span className="rounded-full bg-gold-500 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide text-chocolate-900">{t("new")}</span>}
+          {discounted && <span className="rounded-full bg-chocolate-900 px-2.5 py-1 text-[0.68rem] font-bold text-white">-{Math.round((1 - price.current / price.original) * 100)}%</span>}
+          {product.is_featured && !product.is_new && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide text-chocolate-900">{t("hit")}</span>}
+          {product.is_demo && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.68rem] font-semibold text-chocolate-600">{tc("demoBadge")}</span>}
         </div>
+        {!orderable && (
+          <span className="absolute inset-x-2.5 bottom-2.5 rounded-full bg-white/95 py-1.5 text-center text-xs font-bold text-danger">{t("unavailable")}</span>
+        )}
       </Link>
-      <FavoriteButton productId={product.id} initial={favored} className="absolute right-3 top-3" />
+      <FavoriteButton productId={product.id} initial={favored} className="absolute right-5 top-5" />
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="font-display text-2xl font-semibold leading-tight">
-            <Link href={`/product/${product.slug}`} className="hover:text-burgundy-600">
-              {name}
-            </Link>
-          </h3>
-        </div>
-        {product.short_description && <p className="mt-1.5 line-clamp-2 text-sm text-muted">{tr(product.short_description, locale)}</p>}
-        <div className="mt-2 flex items-center gap-3">
-          <Rating value={product.rating_avg} count={product.rating_count} />
-          <span className={cn("text-xs font-semibold", orderable ? "text-success" : "text-danger")}>
-            {orderable ? t("available") : t("unavailable")}
-          </span>
-        </div>
-        <div className="mt-auto flex items-center justify-between gap-2 pt-4">
-          <Price current={price.current} original={price.original} from={price.from} />
-          <div className="flex gap-2">
-            <Link
-              href={`/product/${product.slug}`}
-              className="inline-flex size-10 items-center justify-center rounded-full border border-border text-chocolate-700 transition-colors hover:border-gold-500 hover:text-burgundy-600"
-              aria-label={t("viewDetails")}
-            >
-              <Eye className="size-4" aria-hidden />
+      <div className="flex flex-1 flex-col px-2 pb-1 pt-4">
+        <h3 className="text-base font-extrabold leading-snug sm:text-lg">
+          <Link href={href} className="hover:text-gold-700">{name}</Link>
+        </h3>
+        {product.short_description && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-chocolate-400">{tr(product.short_description, locale)}</p>}
+        <div className="mt-auto pt-4">
+          <p className="flex flex-wrap items-baseline gap-x-2">
+            {price.from && <span className="text-xs font-semibold text-chocolate-400">{t("from")}</span>}
+            <span className="font-display text-xl font-black">{formatMoney(price.current, locale)}</span>
+            {discounted && <s className="text-sm text-chocolate-300">{formatMoney(price.original, locale)}</s>}
+          </p>
+          <div className="mt-3 flex items-center gap-2">
+            <Link href={href} className="pill h-11 flex-1 justify-center px-4 text-sm">
+              {t("details")}
             </Link>
             <button
               type="button"
               onClick={add}
               disabled={!orderable}
-              className="inline-flex size-10 items-center justify-center rounded-full bg-burgundy-600 text-white shadow-soft transition-all hover:-translate-y-0.5 hover:bg-burgundy-700 hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-40"
+              className="pill-gold size-11 shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label={t("addToCart")}
             >
-              <ShoppingBag className="size-4" aria-hidden />
+              <Plus className="size-5" aria-hidden />
             </button>
           </div>
         </div>

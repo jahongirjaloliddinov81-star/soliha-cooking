@@ -260,14 +260,14 @@ export async function LocationSection({ business }: { business: Business | null 
       ? `https://www.google.com/maps?q=${s.latitude},${s.longitude}&z=16&output=embed`
       : null;
   return (
-    <section className="py-20 sm:py-28" id="location">
-      <Container className="grid gap-10 lg:grid-cols-[1fr_1.3fr] lg:items-center">
+    <section className="px-2 pt-2 sm:px-3 sm:pt-3" id="location">
+      <div className="mx-auto grid max-w-[90rem] gap-10 rounded-[2rem] bg-white px-5 py-12 sm:px-10 sm:py-16 lg:grid-cols-[1fr_1.3fr] lg:items-center lg:px-14">
         <Reveal>
           <SectionHeading align="left" eyebrow={t("locationEyebrow")} title={t("locationTitle")} />
           <ul className="mt-8 space-y-5">
             {s.address && (
               <li className="flex gap-4">
-                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-cream text-gold-700"><MapPin className="size-5" aria-hidden /></span>
+                <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-beige text-gold-700"><MapPin className="size-5" aria-hidden /></span>
                 <div>
                   <p className="font-semibold">{tr(s.address, locale)}</p>
                   {s.map_url && (
@@ -279,7 +279,7 @@ export async function LocationSection({ business }: { business: Business | null 
               </li>
             )}
             <li className="flex gap-4">
-              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-cream text-gold-700"><Phone className="size-5" aria-hidden /></span>
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-beige text-gold-700"><Phone className="size-5" aria-hidden /></span>
               <div className="flex flex-col">
                 {s.phones.map((p) => (
                   <a key={p} href={`tel:${p}`} className="font-semibold hover:text-burgundy-600">{formatPhone(p)}</a>
@@ -287,7 +287,7 @@ export async function LocationSection({ business }: { business: Business | null 
               </div>
             </li>
             <li className="flex gap-4">
-              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-cream text-gold-700"><Clock className="size-5" aria-hidden /></span>
+              <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-2xl bg-beige text-gold-700"><Clock className="size-5" aria-hidden /></span>
               <WorkingHoursList hours={s.working_hours} />
             </li>
           </ul>
@@ -318,7 +318,7 @@ export async function LocationSection({ business }: { business: Business | null 
             </div>
           </Reveal>
         )}
-      </Container>
+      </div>
     </section>
   );
 }

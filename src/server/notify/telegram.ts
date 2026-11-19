@@ -41,6 +41,8 @@ export const DEFAULT_TEMPLATES: Record<string, string> = {
   "reservation.received":
     "🪑 <b>YANGI BANDLOV</b>\n\n#{{reservation_number}}\nMijoz: {{customer_name}}\nTelefon: {{customer_phone}}\nMehmonlar: {{guests}}\nVaqt: {{starts_at}}\nStol: {{table}}\n{{special_requests}}",
   "contact.message": "✉️ <b>Mijoz xabari</b>\n\n{{name}} ({{phone}})\n\n{{message}}",
+  "catering.request": "🍽 <b>KEYTERING SO'ROVI</b>\n\nMijoz: {{name}}\nTelefon: {{phone}}\nTadbir: {{event_type}}\nSana: {{event_date}}\nMehmonlar: {{guests}}\n{{requirements}}",
+  "job.application": "💼 <b>ISHGA ARIZA</b>\n\nNomzod: {{name}}\nTelefon: {{phone}}\nVakansiya: {{vacancy}}\n{{experience}}",
 };
 
 const tz = "Asia/Tashkent";

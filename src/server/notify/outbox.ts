@@ -130,6 +130,29 @@ async function buildTelegram(row: OutboxRow): Promise<{ text: string; reply_mark
         reply_markup: row.payload.buttons ? reservationKeyboard(r.id, r.status) : undefined,
       };
     }
+    case "catering": {
+      const { data: c } = await db.from("catering_requests").select("full_name, phone, event_type, event_date, guests, requirements").eq("id", id).maybeSingle();
+      if (!c) return null;
+      return {
+        text: renderTemplate(tpl, {
+          name: esc(c.full_name), phone: esc(formatPhone(c.phone)), event_type: esc(c.event_type), event_date: esc(c.event_date),
+          guests: String(c.guests), requirements: c.requirements ? `Izoh: <i>${esc(c.requirements)}</i>` : "",
+        }),
+        reply_markup: { inline_keyboard: [[{ text: "📄 Ko'rish", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/admin/catering` }]] },
+      };
+    }
+    case "job": {
+      const { data: j } = await db.from("job_applications").select("full_name, phone, experience, vacancy:vacancies(title)").eq("id", id).maybeSingle();
+      if (!j) return null;
+      const vac = (j.vacancy as unknown as { title: I18nText } | null)?.title;
+      return {
+        text: renderTemplate(tpl, {
+          name: esc(j.full_name), phone: esc(formatPhone(j.phone)), vacancy: esc(vac ? tr(vac, "uz") : "Umumiy ariza"),
+          experience: j.experience ? `Tajriba: <i>${esc(j.experience)}</i>` : "",
+        }),
+        reply_markup: { inline_keyboard: [[{ text: "📄 Ko'rish", url: `${process.env.NEXT_PUBLIC_SITE_URL ?? ""}/admin/careers` }]] },
+      };
+    }
     case "contact": {
       const { data: m } = await db.from("contact_messages").select("name, phone, message").eq("id", id).maybeSingle();
       if (!m) return null;
