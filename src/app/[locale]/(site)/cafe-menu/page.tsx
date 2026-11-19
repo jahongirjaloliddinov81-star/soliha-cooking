@@ -32,6 +32,7 @@ export default async function CafeMenuPage({ params }: PageProps<"/[locale]/cafe
 
   return (
     <div className="relative overflow-hidden">
+      <div aria-hidden className="absolute -right-40 top-0 -z-10 size-[36rem] rounded-full bg-blush-100 blur-3xl" />
       <Container className="py-14 sm:py-20">
         <header className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-bold uppercase tracking-[0.3em] text-gold-600">{t("eyebrow")}</p>

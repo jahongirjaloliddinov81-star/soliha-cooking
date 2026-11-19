@@ -67,7 +67,7 @@ export async function WhyUs() {
     { icon: Truck, key: "whyDelivery" },
   ] as const;
   return (
-    <section className="relative overflow-hidden bg-white py-20 sm:py-28">
+    <section className="relative overflow-hidden bg-cream py-20 sm:py-28">
       <div aria-hidden className="absolute -right-32 top-10 size-96 rounded-full border border-gold-500/20" />
       <Container>
         <Reveal>
@@ -76,7 +76,7 @@ export async function WhyUs() {
         <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {items.map(({ icon: Icon, key }, i) => (
             <Reveal key={key} delay={i * 0.06}>
-              <div className="group h-full rounded-[var(--radius-card)] border border-border bg-white p-7 shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
+              <div className="group h-full rounded-[var(--radius-card)] border border-white bg-white/70 p-7 shadow-soft backdrop-blur transition-all duration-500 hover:-translate-y-1 hover:shadow-lift">
                 <span className="inline-flex size-12 items-center justify-center rounded-2xl bg-gradient-to-br from-gold-100 to-gold-200 text-gold-800 transition-transform duration-500 group-hover:rotate-6 group-hover:scale-110">
                   <Icon className="size-6" aria-hidden />
                 </span>
@@ -176,7 +176,7 @@ export async function Testimonials({ reviews }: { reviews: Review[] }) {
   const locale = (await getLocale()) as Locale;
   const fmt = new Intl.DateTimeFormat(locale === "ru" ? "ru-RU" : "uz-Latn-UZ", { dateStyle: "medium" });
   return (
-    <section className="bg-white py-20 sm:py-28">
+    <section className="bg-cream py-20 sm:py-28">
       <Container>
         <Reveal>
           <SectionHeading eyebrow={t("reviewsEyebrow")} title={t("reviewsTitle")} />
@@ -187,7 +187,7 @@ export async function Testimonials({ reviews }: { reviews: Review[] }) {
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
             {reviews.slice(0, 4).map((r, i) => (
               <Reveal key={r.id} delay={i * 0.06}>
-                <figure className="flex h-full flex-col rounded-[var(--radius-card)] border border-border bg-white p-6 shadow-soft">
+                <figure className="flex h-full flex-col rounded-[var(--radius-card)] bg-white p-6 shadow-soft">
                   <div className="flex items-center justify-between">
                     <div className="flex gap-0.5" aria-label={`${r.rating}/5`}>
                       {Array.from({ length: 5 }, (_, k) => (

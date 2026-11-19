@@ -58,7 +58,7 @@
   --color-ivory: #faf6f0;
 
   /* Semantic tokens */
-  --color-background: #ffffff;
+  --color-background: var(--color-ivory);
   --color-surface: #ffffff;
   --color-surface-muted: var(--color-cream);
   --color-foreground: var(--color-chocolate-900);
