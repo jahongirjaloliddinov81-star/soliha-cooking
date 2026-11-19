@@ -38,18 +38,18 @@ export function TelegramPanel({ configured, expectedUrl }: { configured: boolean
           {st.lastError && <div className="flex gap-2 text-burgundy-700"><dt>{t("lastError")}:</dt><dd>{st.lastError}</dd></div>}
         </dl>
       )}
-      <p className="text-xs text-muted">{t("telegramChatIdHint")}</p>
+      <p className="text-xs text-muted">{t("telegramSetupHint")}</p>
     </div>
   );
 }
 
-export function TestMessageButton({ chatId }: { chatId: number }) {
+export function TestMessageButton({ id }: { id: string }) {
   const t = useTranslations("a");
   const te = useTranslations("errors");
   const [pending, start] = useTransition();
   return (
     <Button size="sm" variant="outline" loading={pending} onClick={() => start(async () => {
-      const r = await sendTelegramTest(chatId);
+      const r = await sendTelegramTest(id);
       if (!r.ok) toast.error(te(r.error === "GENERIC" ? "generic" : r.error));
       else toast.success(t("testSent"));
     })}>{t("sendTest")}</Button>

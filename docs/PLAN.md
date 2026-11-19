@@ -55,6 +55,39 @@ Legend: ✅ done · 🔜 next · ⬜ not started. Each phase ends with: typechec
 - ⬜ Owner walkthrough on phone + desktop with real products and photos
 - ⬜ End-to-end browser tests
 
+## Phase 8 — Telegram business platform (spec: MASTER UPGRADE PROMPT) 🔜
+
+### Audit (2026-11-19) — what already existed
+| Area | Status before Phase 8 | Gap against the spec |
+| --- | --- | --- |
+| Shared business logic | ✅ `place_order`, `create_custom_cake_request`, `create_reservation`, `set_order_status`, quote/convert RPCs; prices always from DB | Telegram must call these, never its own copies |
+| Outbox / dedupe / retries | ✅ `notification_outbox` (dedupe key, backoff, status, errors), Telegram update de-dup, rate limiter | Customer channel missing |
+| Customer notifications | ✅ in-app (Realtime) for orders, reservations, custom cakes; SMS adapter (needs provider) | ⬜ no Telegram copy to customers |
+| Telegram admin | ✅ new order / cake / reservation / contact messages, accept / reject / preparing / ready buttons, templates, outbox log | Chat IDs typed by hand and shown; buttons authorised per chat, not per sender |
+| Telegram customer | Only login codes + a greeting | ⬜ menu, orders, linking, languages, Mini App |
+| Kitchen / courier | ✅ web boards (`/kitchen` realtime, `/courier`), DB privacy projection for kitchen | ⬜ Telegram notifications for kitchen and couriers |
+| Payments | Cash on; card/online hidden until a provider contract | Click/Payme need a contract + keys |
+
+### Phase 8A — foundation ✅
+- ✅ `telegram_accounts` + `telegram_link_tokens` (service-only, RLS on), `link_telegram_account()` (one Telegram ↔ one profile)
+- ✅ Customer Telegram notifications for every in-app notification (order statuses, reservations, custom cakes), language-aware, opt-out, blocked-bot handling
+- ✅ Bot: welcome, uz/ru choice remembered, persistent main menu, `/start /menu /orders /customcake /reservation /profile /language /contact /help`
+- ✅ Native screens: categories, my orders (real statuses), promotions, address + map pin, contacts, profile with notification switches, unlink
+- ✅ Linking: shared own contact (verified phone), login code chat, website "Connect Telegram" token; staff and group connection by one-time links — chat IDs no longer typed or shown
+- ✅ Staff buttons check the sender's linked staff role (`orders.manage`, `kitchen.updateStatus`, `reservations.manage`)
+- ✅ `/admin`, `/dashboard`, `/neworders` for linked staff; admin commands only set in staff chats
+- ✅ Mini App: `/tg` entry, server-verified init data, opens the real website pages signed in; Telegram back button; Telegram-only framing
+- ✅ Tests: Mini App signature/replay tests, Telegram account permission + notification tests
+
+### Next
+- ⬜ 8B Kitchen chat notifications (no customer phone/address) + courier assignment notifications with picked-up / on-the-way / delivered buttons (assigned courier only)
+- ⬜ 8C Mini App polish: compact header in Telegram, Telegram MainButton for cart/checkout, haptics
+- ⬜ 8D Native custom-cake chat flow with photo upload; reservation slots inside the chat
+- ⬜ 8E Admin in Telegram: quotes for custom cakes, reservation reschedule, courier assignment from chat
+- ⬜ 8F Marketing broadcasts only to `notify_marketing = true`; admin UI for it
+- ⬜ 8G End-to-end tests (Playwright) for website ⇄ Telegram flows
+- ⬜ Online payments (Click / Payme) — needs merchant contract and keys
+
 ## Decisions to confirm with the owner
 1. **Customer login method.** Decided: phone number + one-time code in Telegram (own bot, or Telegram Gateway), and Google. No customer passwords. After the first login a short sign-up step (`/welcome`): name, unique @username, optional birthday. Staff use login + password.
 2. **Online payments** (Payme / Click / Uzum) are hidden until a provider contract exists.

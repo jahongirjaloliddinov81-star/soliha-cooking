@@ -4,11 +4,12 @@ import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { isSupabaseConfigured } from "@/config/env";
 import { redirect } from "@/i18n/navigation";
-import { phoneEmail, safeNext } from "@/lib/auth/identity";
+import { safeNext } from "@/lib/auth/identity";
 import { staffHome, type AppRole } from "@/lib/auth/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeUzPhone } from "@/lib/utils";
+import { findOrCreatePhoneUser, startSessionFor } from "@/server/auth-session";
 import { getBusiness } from "@/server/business";
 import {
   codeMatches,
@@ -86,24 +87,28 @@ export async function verifyPhoneLogin(requestId: string, code: string, next?: s
   if (!claimed) return { ok: false, error: "expired" };
 
   // Accounts created by phone login use a private placeholder address; the number was proven via Telegram.
-  const email = phoneEmail(req.phone);
   const locale = await getLocale();
-  const { data: profile } = await db.from("profiles").select("id").eq("email", email).maybeSingle();
-  if (!profile) {
-    const { error } = await db.auth.admin.createUser({ email, email_confirm: true, user_metadata: { phone: req.phone, locale } });
-    if (error && !/already|registered|exists/i.test(error.message)) return { ok: false, error: "generic" };
+  const account = await findOrCreatePhoneUser(req.phone, locale === "ru" ? "ru" : "uz");
+  if (!account) return { ok: false, error: "generic" };
+  const { email } = account;
+
+  // The code went to a Telegram chat proven to own this number: connect that Telegram to the account.
+  const business = await getBusiness();
+  if (req.chat_id && business) {
+    const { data: tgLink } = await db.from("telegram_phone_links").select("chat_id, tg_user_id").eq("phone", req.phone).maybeSingle();
+    if (tgLink && Number(tgLink.chat_id) === Number(req.chat_id)) {
+      await db.rpc("link_telegram_account", {
+        p_business: business.id, p_tg_user: tgLink.tg_user_id, p_chat: tgLink.chat_id, p_user: account.userId,
+        p_language: locale === "ru" ? "ru" : "uz",
+      });
+    }
   }
 
   // Create the session server-side (no password involved).
-  const { data: link, error: linkError } = await db.auth.admin.generateLink({ type: "magiclink", email });
-  const tokenHash = link?.properties?.hashed_token;
-  if (linkError || !tokenHash) return { ok: false, error: "generic" };
+  if (!(await startSessionFor(email))) return { ok: false, error: "generic" };
   const supabase = await createClient();
-  const { error: otpError } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
-  if (otpError) return { ok: false, error: "generic" };
 
   const safe = safeNext(next);
-  const business = await getBusiness();
   const { data: roles } = await supabase.rpc("my_staff_roles");
   const mine = ((roles ?? []) as { business_id: string; role: AppRole }[]).filter((r) => r.business_id === business?.id).map((r) => r.role);
   // Brand-new customer: choose a name and @username first.

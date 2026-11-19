@@ -11,6 +11,7 @@ import { normalizeUzPhone } from "@/lib/utils";
 import { adminAction, bool, i18n, int, must, str } from "@/server/admin/form";
 import { processOutbox } from "@/server/notify/outbox";
 import { telegram } from "@/server/notify/telegram";
+import { createLinkToken } from "@/server/telegram/accounts";
 
 const uuid = z.uuid();
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -85,15 +86,22 @@ export async function purgeDemoData() {
 }
 
 // ---------------------------------------------------------------- notifications / Telegram
-export async function saveTelegramChat(id: string | null, form: FormData) {
-  const chatId = Number(String(form.get("chat_id") ?? "").trim());
-  if (!Number.isSafeInteger(chatId) || chatId === 0) return fail("VALIDATION", { chat_id: "invalid" });
+/** Edit a connected chat (name, events, buttons, active). Chats are added only through one-time Telegram links — no chat IDs are typed. */
+export async function saveTelegramChat(id: string, form: FormData) {
+  if (!uuid.safeParse(id).success) return fail("VALIDATION");
   const events = form.getAll("events").map(String).filter((e) => /^[a-z_]+\.[a-z_]+$/.test(e));
-  return adminAction("notifications.manage", async ({ db, businessId }) => {
-    const row = { business_id: businessId, chat_id: chatId, label: str(form, "label", 80), events, can_change_status: bool(form, "can_change_status"), is_active: bool(form, "is_active") };
-    if (id) must(await db.from("telegram_admin_chats").update(row).eq("id", id));
-    else must(await db.from("telegram_admin_chats").insert(row));
+  return adminAction("notifications.manage", async ({ db }) => {
+    must(await db.from("telegram_admin_chats").update({ label: str(form, "label", 80), events, can_change_status: bool(form, "can_change_status"), is_active: bool(form, "is_active") }).eq("id", id));
   });
+}
+
+/** One-time link that adds the bot to a Telegram group and connects it (30 minutes). */
+export async function createGroupLink() {
+  return adminAction<{ url: string }>("notifications.manage", async ({ businessId, userId }) => {
+    const url = await createLinkToken(businessId, "group", null, userId);
+    if (!url) throw new Error("TELEGRAM_NOT_CONFIGURED");
+    return { url };
+  }, []);
 }
 
 export async function deleteTelegramChat(id: string) {
@@ -107,12 +115,28 @@ export async function setNotificationToggles(form: FormData) {
   });
 }
 
-/** Register the webhook with Telegram (secret token header verified on every update). */
+/** Register the webhook, the bot's command list and its menu button (opens the Mini App). */
 export async function connectTelegramWebhook() {
   return adminAction<{ url: string }>("notifications.manage", async () => {
     if (!serverEnv.telegramBotToken || !serverEnv.telegramWebhookSecret) throw new Error("TELEGRAM_NOT_CONFIGURED");
     const url = `${publicEnv.siteUrl}/api/telegram/webhook`;
     await telegram("setWebhook", { url, secret_token: serverEnv.telegramWebhookSecret, allowed_updates: ["message", "callback_query"], drop_pending_updates: true });
+    const commands = (ru: boolean) => [
+      { command: "start", description: ru ? "Главное меню" : "Bosh menyu" },
+      { command: "menu", description: ru ? "Меню и продукты" : "Menyu va mahsulotlar" },
+      { command: "orders", description: ru ? "Мои заказы" : "Buyurtmalarim" },
+      { command: "customcake", description: ru ? "Торт на заказ" : "Maxsus tort" },
+      { command: "reservation", description: ru ? "Бронь стола" : "Stol band qilish" },
+      { command: "profile", description: ru ? "Профиль и уведомления" : "Profil va xabarlar" },
+      { command: "language", description: ru ? "Сменить язык" : "Tilni o'zgartirish" },
+      { command: "contact", description: ru ? "Контакты" : "Aloqa" },
+      { command: "help", description: ru ? "Помощь" : "Yordam" },
+    ];
+    await telegram("setMyCommands", { commands: commands(false) });
+    await telegram("setMyCommands", { commands: commands(true), language_code: "ru" });
+    if (publicEnv.siteUrl.startsWith("https://")) {
+      await telegram("setChatMenuButton", { menu_button: { type: "web_app", text: "SOLIHA", web_app: { url: `${publicEnv.siteUrl}/tg` } } });
+    }
     return { url };
   });
 }
@@ -126,10 +150,12 @@ export async function telegramStatus() {
   });
 }
 
-export async function sendTelegramTest(chatId: number) {
-  return adminAction("notifications.manage", async () => {
-    await telegram("sendMessage", { chat_id: chatId, text: "✅ SOLIHA COOKING: test xabari. Bildirishnomalar ishlayapti." });
-  });
+export async function sendTelegramTest(id: string) {
+  if (!uuid.safeParse(id).success) return fail("VALIDATION");
+  return adminAction("notifications.manage", async ({ db }) => {
+    const chat = must(await db.from("telegram_admin_chats").select("chat_id").eq("id", id).single());
+    await telegram("sendMessage", { chat_id: chat.chat_id, text: "✅ SOLIHA COOKING: test xabari. Bildirishnomalar ishlayapti." });
+  }, []);
 }
 
 export async function processOutboxNow() {

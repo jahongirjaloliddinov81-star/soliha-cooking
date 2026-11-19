@@ -6,7 +6,9 @@ import { ActionButton, ActionForm, AdminCard, Toggle } from "@/features/admin/ui
 import { publicEnv } from "@/config/env";
 import { serverEnv } from "@/config/server-env";
 import { cn } from "@/lib/utils";
-import { deleteTelegramChat, retryOutboxItem, saveTelegramChat, saveTemplate, setNotificationToggles } from "@/server/actions/admin/settings";
+import { TelegramLinkButton } from "@/features/telegram/link-button";
+import { createGroupLink, deleteTelegramChat, retryOutboxItem, saveTelegramChat, saveTemplate, setNotificationToggles } from "@/server/actions/admin/settings";
+import { createMyTelegramLink } from "@/server/actions/telegram";
 import { fmtDateTime, staffPage } from "@/server/admin/page";
 import { DEFAULT_TEMPLATES } from "@/server/notify/telegram";
 
@@ -20,6 +22,11 @@ export default async function AdminNotificationsPage({ params }: PageProps<"/[lo
     db.from("notification_templates").select("*").eq("business_id", business.id).eq("channel", "telegram").eq("locale", "uz"),
     db.from("notification_outbox").select("id, event, channel, recipient, status, attempts, last_error, created_at, sent_at").eq("business_id", business.id).order("created_at", { ascending: false }).limit(40),
   ]);
+  const staffIds = (chats.data ?? []).map((c) => c.staff_user_id).filter(Boolean) as string[];
+  const { data: staffRows } = staffIds.length
+    ? await db.from("staff_members").select("user_id, display_name").eq("business_id", business.id).in("user_id", staffIds)
+    : { data: [] as { user_id: string; display_name: string | null }[] };
+  const staffNames = new Map((staffRows ?? []).map((r) => [r.user_id, r.display_name ?? "—"]));
   const smsConfigured = !!serverEnv.smsProvider && !!serverEnv.smsApiKey;
 
   return (
@@ -40,40 +47,42 @@ export default async function AdminNotificationsPage({ params }: PageProps<"/[lo
       </AdminCard>
 
       <AdminCard title={t("telegramChats")}>
-        <ul className="mb-6 space-y-3">
-          {chats.data?.map((c) => (
-            <li key={c.id} className="rounded-xl border border-border p-3">
-              <ActionForm action={saveTelegramChat.bind(null, c.id)} success={t("saved")} className="space-y-3">
-                <div className="grid gap-3 sm:grid-cols-2">
+        <div className="mb-6 rounded-xl bg-ivory p-4">
+          <div className="flex flex-wrap gap-3">
+            <TelegramLinkButton action={createMyTelegramLink} label={t("connectMyTelegram")} size="sm" />
+            <TelegramLinkButton action={createGroupLink} label={t("connectGroup")} size="sm" variant="outline" />
+          </div>
+          <p className="mt-3 text-xs text-muted">{t("connectHint")}</p>
+        </div>
+        <ul className="space-y-3">
+          {chats.data?.map((c) => {
+            const staff = staffNames.get(c.staff_user_id ?? "");
+            return (
+              <li key={c.id} className="rounded-xl border border-border p-3">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
+                  {Number(c.chat_id) < 0 ? t("chatGroup") : t("chatPerson")}
+                  {staff && <> · {t("staffLinked", { name: staff })}</>}
+                </p>
+                <ActionForm action={saveTelegramChat.bind(null, c.id)} success={t("saved")} className="space-y-3">
                   <div><Label htmlFor={`cl-${c.id}`}>{t("label")}</Label><Input id={`cl-${c.id}`} name="label" defaultValue={c.label ?? ""} /></div>
-                  <div><Label htmlFor={`ci-${c.id}`}>Chat ID</Label><Input id={`ci-${c.id}`} name="chat_id" defaultValue={String(c.chat_id)} required /></div>
+                  <fieldset className="flex flex-wrap gap-2">
+                    <legend className="mb-1 text-xs font-semibold text-muted">{t("events")}</legend>
+                    {EVENTS.map((e) => <label key={e} className="flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-xs"><input type="checkbox" name="events" value={e} defaultChecked={(c.events as string[]).includes(e)} />{t(`ev_${e.replace(".", "_")}` as never)}</label>)}
+                  </fieldset>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <Toggle name="can_change_status" label={t("canChangeStatus")} hint={t("canChangeStatusHint")} defaultChecked={c.can_change_status} />
+                    <Toggle name="is_active" label={t("active")} defaultChecked={c.is_active} />
+                  </div>
+                  <div className="flex flex-wrap gap-2"><Button type="submit" size="sm">{t("save")}</Button></div>
+                </ActionForm>
+                <div className="mt-2 flex gap-2">
+                  <TestMessageButton id={c.id} />
+                  <ActionButton size="sm" variant="ghost" className="text-burgundy-700" action={deleteTelegramChat.bind(null, c.id)} confirm={t("confirmDelete")} success={t("deleted")}>{t("delete")}</ActionButton>
                 </div>
-                <fieldset className="flex flex-wrap gap-2">
-                  <legend className="mb-1 text-xs font-semibold text-muted">{t("events")}</legend>
-                  {EVENTS.map((e) => <label key={e} className="flex items-center gap-1 rounded-lg border border-border px-2 py-1 text-xs"><input type="checkbox" name="events" value={e} defaultChecked={(c.events as string[]).length === 0 || (c.events as string[]).includes(e)} />{t(`ev_${e.replace(".", "_")}` as never)}</label>)}
-                </fieldset>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Toggle name="can_change_status" label={t("canChangeStatus")} hint={t("canChangeStatusHint")} defaultChecked={c.can_change_status} />
-                  <Toggle name="is_active" label={t("active")} defaultChecked={c.is_active} />
-                </div>
-                <div className="flex flex-wrap gap-2"><Button type="submit" size="sm">{t("save")}</Button></div>
-              </ActionForm>
-              <div className="mt-2 flex gap-2">
-                <TestMessageButton chatId={Number(c.chat_id)} />
-                <ActionButton size="sm" variant="ghost" className="text-burgundy-700" action={deleteTelegramChat.bind(null, c.id)} confirm={t("confirmDelete")} success={t("deleted")}>{t("delete")}</ActionButton>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ul>
-        <h3 className="mb-2 font-semibold">{t("addChat")}</h3>
-        <ActionForm action={saveTelegramChat.bind(null, null)} success={t("saved")} resetOnSuccess className="grid items-end gap-3 sm:grid-cols-3">
-          <div><Label htmlFor="new-label">{t("label")}</Label><Input id="new-label" name="label" placeholder={t("chatLabelPlaceholder")} /></div>
-          <div><Label htmlFor="new-chat">Chat ID *</Label><Input id="new-chat" name="chat_id" required placeholder="123456789" /></div>
-          <input type="hidden" name="is_active" value="on" />
-          <input type="hidden" name="can_change_status" value="on" />
-          <Button type="submit">{t("add")}</Button>
-        </ActionForm>
-        <p className="mt-2 text-xs text-muted">{t("allEventsHint")}</p>
       </AdminCard>
 
       <AdminCard title={t("templates")}>

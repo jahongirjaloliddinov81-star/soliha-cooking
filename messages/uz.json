@@ -1084,7 +1084,15 @@
     "roleDesc_delivery": "faqat o'ziga biriktirilgan yetkazishlar",
     "rv_pending": "Kutilmoqda",
     "rv_approved": "Tasdiqlangan",
-    "rv_rejected": "Rad etilgan"
+    "rv_rejected": "Rad etilgan",
+    "connectMyTelegram": "Mening Telegramimni ulash",
+    "connectGroup": "Telegram guruhini ulash",
+    "connectHint": "Chat ID kiritish shart emas. Tugmani bosing — Telegram ochiladi. Shaxsiy chat uchun botda «Start» ni bosing; guruh uchun guruhni tanlang. Havola 30 daqiqa amal qiladi.",
+    "chatPerson": "Shaxsiy chat",
+    "chatGroup": "Guruh",
+    "openLink": "Telegramda ochish",
+    "staffLinked": "Xodim: {name}",
+    "telegramSetupHint": "Webhook ulanganda botning buyruqlari va «SOLIHA» menyu tugmasi (ilova) ham sozlanadi."
   },
   "k": {
     "accept": "Qabul qildim",
@@ -1149,5 +1157,31 @@
     "birthDateInvalid": "Sana noto'g'ri",
     "language": "Til",
     "submit": "Hisobni yaratish"
+  },
+  "tgapp": {
+    "loading": "Yuklanmoqda…",
+    "waiting": "Raqam tekshirilmoqda…",
+    "linkTitle": "Hisobingizni ulang",
+    "linkText": "Buyurtma berish va ularni kuzatish uchun telefon raqamingizni yuboring. Raqam faqat hisobingizni tanish uchun ishlatiladi.",
+    "shareContact": "Raqamni yuborish",
+    "loginOnSite": "Telefon raqam va kod bilan kirish",
+    "notTelegram": "Bu sahifa Telegram ilovasi uchun.",
+    "error": "Kirib bo'lmadi. Telefon raqamingiz va kod bilan kiring.",
+    "continue": "Davom etish"
+  },
+  "telegram": {
+    "title": "Telegram",
+    "connectedAs": "Ulangan: {name}",
+    "notConnected": "Telegram ulanmagan. Ulasangiz, buyurtma, bandlov va tort so'rovi holati Telegramga keladi.",
+    "connect": "Telegramni ulash",
+    "openBot": "Telegramda ochish",
+    "linkHint": "Havola 30 daqiqa amal qiladi. Botda «Start» ni bosing.",
+    "staffHint": "Ulasangiz, ish bildirishnomalari (yangi buyurtmalar va boshqalar) shaxsiy Telegramingizga keladi.",
+    "orders": "Buyurtma va bandlov xabarlari",
+    "marketing": "Aksiya va yangiliklar",
+    "unlink": "Telegramni uzish",
+    "confirmUnlink": "Telegram hisobdan uzilsinmi? Xabarlar kelmay qoladi.",
+    "saved": "Saqlandi",
+    "blocked": "Bot bloklangan — xabarlar yuborilmayapti. Botni qayta oching va «Start» ni bosing."
   }
 }

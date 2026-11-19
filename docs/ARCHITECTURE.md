@@ -115,6 +115,33 @@ Status change → kitchen_tickets updated (Realtime → kitchen board)
 ```
 If Telegram is down, the order is still saved; the message stays in the outbox and is retried. Nothing is marked "sent" until the provider confirms.
 
+## 6a. Telegram platform (one business, two channels)
+The bot and the Telegram Mini App are another front door to the SAME backend — no Telegram-only tables for orders, carts or bookings.
+
+```
+Telegram chat ──► /api/telegram/webhook ──► src/server/telegram/bot.ts
+   (secret header, update de-dup)            ├─ native screens: menu (categories), my orders, promotions,
+                                             │  address, contact, profile + notification switches, language
+                                             ├─ linking: shared own contact (verified phone) · website token (C…)
+                                             │  · staff token (S…) · admin group token (G…)
+                                             └─ staff buttons: sender's linked staff role is checked
+Mini App button ──► /tg?to=/path ──► POST /api/telegram/webapp-auth
+                      (init data HMAC + freshness verified with the bot token)
+                      → linked account → normal website session → the real page
+                        (/menu, /cart, /checkout, /custom-cake, /reservation, /order/…, /account, /admin, /kitchen, /courier)
+```
+
+* **Identity** — `telegram_accounts` (server-only) ties a Telegram user to a website profile. Linking happens only through a
+  verified phone (Telegram contact whose `user_id` equals the sender, or a login code delivered in Telegram) or a one-time
+  token created by the signed-in website user. Names are never used to merge accounts.
+* **Customer notifications** — `private.notify_user()` writes the in-app notification and, if the customer linked Telegram
+  and kept order notifications on, an outbox row (`entity: customer`) in their language. One row per notification
+  (dedupe key `tgu:<notification id>`); a blocked bot marks the account and stops retries.
+* **Staff & groups** — connected with one-time deep links from Account / Admin → Notifications; chat IDs are stored
+  server-side only and never shown or typed.
+* **Mini App frames** — `frame-ancestors` allows Telegram only. Telegram's mobile and desktop apps open the Mini App in
+  their own web view; on web.telegram.org (an iframe) browsers may block the session cookie.
+
 ## 7. Internationalisation
 
 * URL: Uzbek `/…` (default), Russian `/ru/…`. Choice stored in `NEXT_LOCALE` cookie for one year.

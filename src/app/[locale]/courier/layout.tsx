@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { TelegramBridgeIfApp } from "@/features/telegram/telegram-app-only";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import type { Locale } from "@/i18n/routing";
 import { requirePageCapability } from "@/lib/auth/guards";
@@ -15,6 +16,7 @@ export default async function CourierLayout({ children, params }: LayoutProps<"/
   const tn = await getTranslations("nav");
   return (
     <div className="min-h-dvh bg-ivory">
+      <TelegramBridgeIfApp />
       <header className="flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3">
         <div>
           <p className="font-display text-2xl font-semibold">{t("courierTitle")}</p>

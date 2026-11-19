@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { TelegramBridgeIfApp } from "@/features/telegram/telegram-app-only";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Link } from "@/i18n/navigation";
 import { requirePageCapability } from "@/lib/auth/guards";
@@ -19,6 +20,7 @@ export default async function KitchenLayout({ children, params }: LayoutProps<"/
 
   return (
     <div className="min-h-dvh bg-chocolate-950 text-white">
+      <TelegramBridgeIfApp />
       <header className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
         <div>
           <p className="font-display text-2xl font-semibold">{t("title")}</p>

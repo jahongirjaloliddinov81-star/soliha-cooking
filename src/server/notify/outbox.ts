@@ -10,8 +10,26 @@ import {
 
 type OutboxRow = {
   id: string; business_id: string; event: string; channel: "telegram" | "sms" | "email" | "in_app";
-  recipient: string; payload: { entity?: string; id?: string; buttons?: boolean; text?: string }; attempts: number;
+  recipient: string; attempts: number;
+  payload: {
+    entity?: string; id?: string; buttons?: boolean; text?: string;
+    // entity = "customer": a copy of an in-app notification for a linked Telegram account
+    title?: I18nText; body?: I18nText | null; link?: string | null; locale?: "uz" | "ru"; account?: string;
+  };
 };
+
+/** Personal message to a customer (order / reservation / custom cake update). */
+function buildCustomerTelegram(row: OutboxRow): { text: string; reply_markup?: unknown } | null {
+  const p = row.payload;
+  if (!p.title) return null;
+  const lang = p.locale === "ru" ? "ru" : "uz";
+  const text = `🎂 <b>${esc(tr(p.title, lang))}</b>${p.body ? `\n\n${esc(tr(p.body, lang))}` : ""}`;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  if (!p.link?.startsWith("/") || !site) return { text };
+  const label = lang === "ru" ? "📄 Подробнее" : "📄 Batafsil";
+  const url = `${site}/tg?to=${encodeURIComponent(p.link)}`;
+  return { text, reply_markup: { inline_keyboard: [[site.startsWith("https://") ? { text: label, web_app: { url } } : { text: label, url }]] } };
+}
 
 async function loadTemplate(businessId: string, event: string) {
   const { data } = await createAdminClient()
@@ -122,7 +140,7 @@ export async function processOutbox({ limit = 20 }: { limit?: number } = {}) {
           results.skipped++;
           continue;
         }
-        const msg = await buildTelegram(row);
+        const msg = row.payload.entity === "customer" ? buildCustomerTelegram(row) : await buildTelegram(row);
         if (!msg) {
           await report(row.id, "skipped", "TEMPLATE_DISABLED_OR_ENTITY_MISSING", null);
           results.skipped++;
@@ -152,7 +170,15 @@ export async function processOutbox({ limit = 20 }: { limit?: number } = {}) {
         results.skipped++;
       }
     } catch (e) {
-      await report(row.id, "failed", (e as Error).message, null);
+      const message = (e as Error).message;
+      // The person blocked the bot or deleted the chat: stop trying and remember it.
+      if (row.payload.entity === "customer" && /blocked|deactivated|chat not found|Forbidden/i.test(message)) {
+        if (row.payload.account) await db.from("telegram_accounts").update({ blocked_at: new Date().toISOString() }).eq("id", row.payload.account);
+        await report(row.id, "skipped", `RECIPIENT_UNAVAILABLE: ${message}`.slice(0, 500), null);
+        results.skipped++;
+        continue;
+      }
+      await report(row.id, "failed", message, null);
       results.failed++;
     }
   }
