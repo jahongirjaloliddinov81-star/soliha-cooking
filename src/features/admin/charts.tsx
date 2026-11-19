@@ -1,5 +1,8 @@
 "use client";
 
+/** Short axis labels: 1.2M, 350k. (Defined here because functions cannot be passed from server pages to client components.) */
+const compact = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(Math.round(v)));
+
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -23,13 +26,11 @@ function niceMax(v: number) {
 export function ColumnChart({
   title,
   points,
-  formatAxis,
   tableLabels,
   emptyText,
 }: {
   title: string;
   points: Point[];
-  formatAxis: (v: number) => string;
   tableLabels: { label: string; value: string; show: string };
   emptyText: string;
 }) {
@@ -56,7 +57,7 @@ export function ColumnChart({
             {[0, 0.5, 1].map((f) => (
               <g key={f}>
                 <line x1={pad.l} x2={W - pad.r} y1={y(max * f)} y2={y(max * f)} stroke="#ece3d6" strokeWidth={1} />
-                <text x={pad.l - 8} y={y(max * f)} dy="0.32em" textAnchor="end" className="fill-chocolate-400 text-[11px]">{formatAxis(max * f)}</text>
+                <text x={pad.l - 8} y={y(max * f)} dy="0.32em" textAnchor="end" className="fill-chocolate-400 text-[11px]">{compact(max * f)}</text>
               </g>
             ))}
             {points.map((p, i) => {

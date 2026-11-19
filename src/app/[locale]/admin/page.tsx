@@ -17,7 +17,6 @@ type Stats = {
   revenue_by_category: { name: I18nText; revenue: number }[];
 };
 
-const compact = (v: number) => (v >= 1e6 ? `${+(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${Math.round(v / 1e3)}k` : String(v));
 
 export default async function AdminOverviewPage({ params }: PageProps<"/[locale]/admin">) {
   const { locale, db, business, t } = await staffPage(params, "dashboard.view", "/admin");
@@ -58,7 +57,6 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
               <ColumnChart
                 title={t("dailyRevenue")}
                 points={s.daily.map((d) => ({ label: d.date.slice(5), value: d.revenue, display: `${money(d.revenue)} · ${d.orders} ${t("ordersShort")}` }))}
-                formatAxis={compact}
                 tableLabels={{ label: t("date"), value: t("revenue"), show: t("showTable") }}
                 emptyText={t("noData")}
               />
@@ -67,7 +65,6 @@ export default async function AdminOverviewPage({ params }: PageProps<"/[locale]
               <ColumnChart
                 title={t("monthlyRevenue")}
                 points={s.monthly.map((m) => ({ label: m.month.slice(2), value: m.revenue, display: `${money(m.revenue)} · ${m.orders} ${t("ordersShort")}` }))}
-                formatAxis={compact}
                 tableLabels={{ label: t("month"), value: t("revenue"), show: t("showTable") }}
                 emptyText={t("noData")}
               />
