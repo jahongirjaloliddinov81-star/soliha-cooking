@@ -1092,7 +1092,8 @@
     "chatGroup": "Guruh",
     "openLink": "Telegramda ochish",
     "staffLinked": "Xodim: {name}",
-    "telegramSetupHint": "Webhook ulanganda botning buyruqlari va «SOLIHA» menyu tugmasi (ilova) ham sozlanadi."
+    "telegramSetupHint": "Webhook ulanganda botning buyruqlari va «SOLIHA» menyu tugmasi (ilova) ham sozlanadi.",
+    "ev_kitchen_order": "Oshxona uchun buyurtma (telefon va manzilsiz)"
   },
   "k": {
     "accept": "Qabul qildim",

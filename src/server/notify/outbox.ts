@@ -2,6 +2,7 @@ import "server-only";
 import { formatMoney, tr, type I18nText } from "@/lib/i18n/text";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatPhone } from "@/lib/utils";
+import { deliveryMessage, kitchenMessage } from "@/server/telegram/work-messages";
 import { smsProvider } from "./sms";
 import {
   DEFAULT_TEMPLATES, esc, fmtDateTime, isTelegramConfigured, orderKeyboard, orderVars, renderTemplate,
@@ -140,7 +141,12 @@ export async function processOutbox({ limit = 20 }: { limit?: number } = {}) {
           results.skipped++;
           continue;
         }
-        const msg = row.payload.entity === "customer" ? buildCustomerTelegram(row) : await buildTelegram(row);
+        const entity = row.payload.entity;
+        const msg =
+          entity === "customer" ? buildCustomerTelegram(row)
+          : entity === "kitchen" ? await kitchenMessage(row.payload.id!)
+          : entity === "delivery" ? await deliveryMessage(row.payload.id!)
+          : await buildTelegram(row);
         if (!msg) {
           await report(row.id, "skipped", "TEMPLATE_DISABLED_OR_ENTITY_MISSING", null);
           results.skipped++;
@@ -172,7 +178,7 @@ export async function processOutbox({ limit = 20 }: { limit?: number } = {}) {
     } catch (e) {
       const message = (e as Error).message;
       // The person blocked the bot or deleted the chat: stop trying and remember it.
-      if (row.payload.entity === "customer" && /blocked|deactivated|chat not found|Forbidden/i.test(message)) {
+      if ((row.payload.entity === "customer" || row.payload.entity === "delivery") && /blocked|deactivated|chat not found|Forbidden/i.test(message)) {
         if (row.payload.account) await db.from("telegram_accounts").update({ blocked_at: new Date().toISOString() }).eq("id", row.payload.account);
         await report(row.id, "skipped", `RECIPIENT_UNAVAILABLE: ${message}`.slice(0, 500), null);
         results.skipped++;

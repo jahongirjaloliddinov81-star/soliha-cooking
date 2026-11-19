@@ -1092,7 +1092,8 @@
     "chatGroup": "Группа",
     "openLink": "Открыть в Telegram",
     "staffLinked": "Сотрудник: {name}",
-    "telegramSetupHint": "При подключении webhook также настраиваются команды бота и кнопка меню «SOLIHA» (приложение)."
+    "telegramSetupHint": "При подключении webhook также настраиваются команды бота и кнопка меню «SOLIHA» (приложение).",
+    "ev_kitchen_order": "Заказ для кухни (без телефона и адреса)"
   },
   "k": {
     "accept": "Принял",

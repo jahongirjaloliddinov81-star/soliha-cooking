@@ -15,6 +15,7 @@ import {
   ensureAccount, getAccountByTgUser, linkAccount, staffRolesOf, consumeLinkToken, type TgAccount, type TgFrom,
 } from "./accounts";
 import { botLang, KEYBOARD_ACTIONS, T, type BotLang } from "./texts";
+import { deliveryMessage, kitchenMessage } from "./work-messages";
 
 export type TgMessage = {
   message_id: number;
@@ -302,8 +303,9 @@ async function linkStaffToken(db: Db, business: Business, msg: TgMessage, accoun
   const { data: profile } = await db.from("profiles").select("full_name").eq("id", row.user_id).maybeSingle();
   const events = roles.some((r) => can([r], "orders.manage"))
     ? ["order.received", "order.cancelled", "custom_cake.received", "custom_cake.accepted", "custom_cake.cancelled", "reservation.received", "contact.message"]
-    : roles.includes("kitchen") ? ["kitchen.order"] : roles.includes("delivery") ? ["delivery.assigned"] : [];
-  await db.from("telegram_admin_chats").upsert(
+    : roles.includes("kitchen") ? ["kitchen.order"] : [];
+  // Couriers get their deliveries personally (through their linked account), not as a work chat.
+  if (events.length) await db.from("telegram_admin_chats").upsert(
     {
       business_id: business.id, chat_id: msg.chat.id, staff_user_id: row.user_id,
       label: (profile?.full_name ?? msg.from?.first_name ?? "Xodim").slice(0, 80), events,
@@ -450,6 +452,35 @@ async function handleCallback(db: Db, business: Business, cq: TgCallback) {
     return;
   }
 
+  // ---- kitchen ticket buttons (privacy-safe message is re-rendered, never the admin one)
+  if (kind === "k" && id && ["accept", "preparing", "ready"].includes(action)) {
+    if (!(await authorisedFor(db, business, cq, "kitchen.updateStatus"))) return answer("⛔ Ruxsat yo'q / Нет доступа", true);
+    const { data: ticket } = await db.from("kitchen_tickets").select("order_id, business_id, status").eq("order_id", id).maybeSingle();
+    if (!ticket || ticket.business_id !== business.id) return answer("?", true);
+    try {
+      if (action === "accept") {
+        const account = await getAccountByTgUser(business.id, cq.from.id);
+        await db.from("kitchen_tickets").update({ accepted_by: account?.user_id ?? null, accepted_at: new Date().toISOString() }).eq("order_id", id).is("accepted_at", null);
+        await answer("✔ Qabul qilindi");
+      } else {
+        const expected = action === "preparing" ? "confirmed" : "preparing";
+        if (ticket.status !== expected) throw new Error("ALREADY_HANDLED");
+        const { error } = await db.rpc("set_order_status", { p_order_id: id, p_status: action, p_note: `Telegram (oshxona): ${cq.from.first_name ?? cq.from.id}`, p_channel: "telegram" });
+        if (error) throw new Error(error.message);
+        await answer(`✔ ${statusLabel(action)}`);
+        after(() => processOutbox({ limit: 10 }));
+      }
+      const msg = await kitchenMessage(id);
+      if (msg) await telegram("editMessageText", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, parse_mode: "HTML", ...msg }).catch(() => undefined);
+    } catch (e) {
+      await answer((e as Error).message.includes("ALREADY_HANDLED") ? "Allaqachon o'zgartirilgan" : "Xatolik: holat o'zgarmadi", true);
+    }
+    return;
+  }
+
+  // ---- courier buttons: only the courier assigned to this order, from their own chat
+  if (kind === "d" && id) return courierAction(db, business, cq, action, id, answer);
+
   // ---- staff: order / reservation buttons
   const capability = kind === "o" ? ORDER_ACTIONS[action] : kind === "r" && RES_ACTIONS.has(action) ? "reservations.manage" : null;
   if (!capability || !id) return answer("?");
@@ -484,6 +515,39 @@ async function handleCallback(db: Db, business: Business, cq: TgCallback) {
     const m = (e as Error).message;
     await answer(m.includes("closed") ? "Buyurtma allaqachon yopilgan" : m.includes("ALREADY_HANDLED") ? "Allaqachon ko'rib chiqilgan" : "Xatolik: holat o'zgarmadi", true);
   }
+}
+
+const COURIER_NEXT: Record<string, string> = { handed_to_courier: "ready", on_the_way: "handed_to_courier", delivered: "on_the_way" };
+
+async function courierAction(db: Db, business: Business, cq: TgCallback, action: string, orderId: string, answer: (t: string, alert?: boolean) => Promise<unknown>) {
+  const account = await getAccountByTgUser(business.id, cq.from.id);
+  const roles = await staffRolesOf(business.id, account?.user_id ?? null);
+  if (!account?.user_id || !roles.includes("delivery") || cq.message!.chat.id !== account.chat_id) return answer("⛔ Ruxsat yo'q / Нет доступа", true);
+  const { data: a } = await db.from("delivery_assignments").select("courier_id").eq("order_id", orderId).maybeSingle();
+  if (!a || a.courier_id !== account.user_id) return answer("⛔ Bu buyurtma sizga biriktirilmagan", true);
+  const { data: order } = await db.from("orders").select("order_number, status, business_id").eq("id", orderId).maybeSingle();
+  if (!order || order.business_id !== business.id) return answer("?", true);
+
+  if (action === "problem") {
+    const { data: chats } = await db.from("telegram_admin_chats").select("chat_id").eq("business_id", business.id).eq("is_active", true).contains("events", ["order.received"]);
+    const { data: me } = await db.from("profiles").select("full_name").eq("id", account.user_id).maybeSingle();
+    for (const c of chats ?? []) {
+      await send(Number(c.chat_id), `⚠️ <b>Kuryer muammo bildirdi</b>\n\nBuyurtma: #${esc(order.order_number)}\nKuryer: ${esc(me?.full_name ?? cq.from.first_name ?? "—")}\n\nKuryer bilan bog'laning.`, {
+        reply_markup: { inline_keyboard: [[{ text: "📄 Buyurtmani ko'rish", url: `${site()}/admin/orders/${orderId}` }]] },
+      });
+    }
+    return answer("Administratorga xabar berildi. Iltimos, unga qo'ng'iroq qiling.", true);
+  }
+
+  const from = COURIER_NEXT[action];
+  if (!from) return answer("?", true);
+  if (order.status !== from) return answer(order.status === "preparing" || order.status === "confirmed" ? "Buyurtma hali tayyor emas" : "Allaqachon o'zgartirilgan", true);
+  const { error } = await db.rpc("set_order_status", { p_order_id: orderId, p_status: action, p_note: `Telegram (kuryer): ${cq.from.first_name ?? cq.from.id}`, p_channel: "telegram" });
+  if (error) return answer("Xatolik: holat o'zgarmadi", true);
+  await answer(`✔ ${statusLabel(action)}`);
+  after(() => processOutbox({ limit: 10 }));
+  const msg = await deliveryMessage(orderId);
+  if (msg) await telegram("editMessageText", { chat_id: cq.message!.chat.id, message_id: cq.message!.message_id, parse_mode: "HTML", ...msg }).catch(() => undefined);
 }
 
 // =============================================================================

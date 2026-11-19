@@ -12,7 +12,9 @@ import { createMyTelegramLink } from "@/server/actions/telegram";
 import { fmtDateTime, staffPage } from "@/server/admin/page";
 import { DEFAULT_TEMPLATES } from "@/server/notify/telegram";
 
-const EVENTS = Object.keys(DEFAULT_TEMPLATES);
+const TEMPLATE_EVENTS = Object.keys(DEFAULT_TEMPLATES);
+// Events a chat can subscribe to (kitchen tickets use a fixed, privacy-safe format)
+const EVENTS = [...TEMPLATE_EVENTS, "kitchen.order"];
 
 export default async function AdminNotificationsPage({ params }: PageProps<"/[locale]/admin/notifications">) {
   const { locale, db, business, t } = await staffPage(params, "notifications.manage", "/admin/notifications");
@@ -88,7 +90,7 @@ export default async function AdminNotificationsPage({ params }: PageProps<"/[lo
       <AdminCard title={t("templates")}>
         <p className="mb-4 text-xs text-muted">{t("templatesHint")}</p>
         <div className="space-y-3">
-          {EVENTS.map((e) => {
+          {TEMPLATE_EVENTS.map((e) => {
             const custom = templates.data?.find((x) => x.event === e);
             return (
               <details key={e} className="rounded-xl border border-border">

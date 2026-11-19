@@ -79,8 +79,15 @@ Legend: ✅ done · 🔜 next · ⬜ not started. Each phase ends with: typechec
 - ✅ Mini App: `/tg` entry, server-verified init data, opens the real website pages signed in; Telegram back button; Telegram-only framing
 - ✅ Tests: Mini App signature/replay tests, Telegram account permission + notification tests
 
+### Phase 8B — kitchen & couriers ✅
+- ✅ `kitchen.order`: confirmed orders go to kitchen chats as tickets built from `kitchen_tickets` (no phone, address or money); buttons Accept / Start preparing / Ready re-render the same safe ticket
+- ✅ `delivery.assigned`: the assigned courier's own Telegram gets the delivery card (customer, phone, address, map, amount to collect); re-assignment notifies the new courier
+- ✅ Courier buttons Picked up / On the way / Delivered work only for the assigned courier from their own chat, and only in the right order; "Problem" alerts the admin chats
+- ✅ Staff link: kitchen staff subscribe to kitchen tickets automatically; couriers need no work chat
+- ✅ Customers get the status messages automatically (preparing, ready, on the way, delivered)
+- ✅ Tests: kitchen/courier routing, re-assignment, kitchen projection has no personal data
+
 ### Next
-- ⬜ 8B Kitchen chat notifications (no customer phone/address) + courier assignment notifications with picked-up / on-the-way / delivered buttons (assigned courier only)
 - ⬜ 8C Mini App polish: compact header in Telegram, Telegram MainButton for cart/checkout, haptics
 - ⬜ 8D Native custom-cake chat flow with photo upload; reservation slots inside the chat
 - ⬜ 8E Admin in Telegram: quotes for custom cakes, reservation reschedule, courier assignment from chat
