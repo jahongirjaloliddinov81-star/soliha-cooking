@@ -10,7 +10,7 @@ import { imageUrl } from "@/lib/images";
 import { formatMoney, tr } from "@/lib/i18n/text";
 import { pageMetadata } from "@/lib/seo";
 import { getCategories, getProducts } from "@/server/catalog";
-import { effectivePrice } from "@/features/catalog/product-card";
+import { effectivePrice } from "@/features/catalog/price";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/cafe-menu">): Promise<Metadata> {
   const { locale } = (await params) as { locale: Locale };

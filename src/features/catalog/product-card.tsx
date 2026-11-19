@@ -14,15 +14,7 @@ import { tr } from "@/lib/i18n/text";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/server/catalog";
 import { FavoriteButton, Price, Rating } from "./product-bits";
-
-export function effectivePrice(p: Pick<Product, "price" | "discount_price" | "variants">) {
-  const options = p.variants.filter((v) => v.is_available);
-  if (options.length) {
-    const best = options.reduce((m, v) => ((v.discount_price ?? v.price) < (m.discount_price ?? m.price) ? v : m));
-    return { original: best.price, current: best.discount_price ?? best.price, from: options.length > 1, variant: options[0] };
-  }
-  return { original: p.price, current: p.discount_price ?? p.price, from: false, variant: null };
-}
+import { effectivePrice } from "./price";
 
 /** Premium product card with a subtle 3D tilt (disabled for reduced motion / touch). */
 export function ProductCard({ product, favored, priority }: { product: Product; favored: boolean; priority?: boolean }) {

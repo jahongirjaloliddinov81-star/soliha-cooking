@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Reveal } from "@/components/motion/reveal";
 import { Badge, Container, SectionHeading } from "@/components/ui/primitives";
-import { effectivePrice } from "@/features/catalog/product-card";
+import { effectivePrice } from "@/features/catalog/price";
 import { FavoriteButton, Rating } from "@/features/catalog/product-bits";
 import { ProductGrid } from "@/features/catalog/product-grid";
 import { ProductGallery, ProductPurchase } from "@/features/catalog/product-purchase";
