@@ -163,3 +163,113 @@
     color: transparent;
   }
 }
+
+/* =============================================================================
+   DROPDOWNS (<select>) — one style for every dropdown on the site.
+   Unlayered on purpose: it only sets the arrow, the right padding and the
+   open-list look, so per-page Tailwind classes (height, colors, radius) still apply.
+   • All browsers: rounded field with a gold chevron instead of the system arrow.
+   • Chrome/Edge (and newer Safari): the open list itself is rounded, soft-shadowed,
+     with highlighted rows — via `appearance: base-select`. Other browsers keep
+     their native list, which still works normally.
+   ========================================================================== */
+select:not([multiple]):not([size]) {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b08a43' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.9rem center;
+  background-size: 1rem;
+  padding-inline-end: 2.5rem;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease-luxe), box-shadow 0.2s var(--ease-luxe);
+}
+select:not([multiple]):not([size]):hover:not(:disabled) {
+  border-color: var(--color-gold-400);
+}
+select:not([multiple]):not([size]):focus-visible {
+  outline: none;
+  border-color: var(--color-gold-500);
+  box-shadow: 0 0 0 3px rgb(201 164 92 / 0.25);
+}
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+@supports (appearance: base-select) {
+  select:not([multiple]):not([size]),
+  select:not([multiple]):not([size])::picker(select) {
+    appearance: base-select;
+  }
+  select:not([multiple]):not([size]) {
+    display: inline-flex;
+    align-items: center;
+    min-width: 10rem;
+  }
+  select:not([multiple]):not([size])::picker-icon {
+    display: none;
+  }
+  select:not([multiple]):not([size]):open {
+    border-color: var(--color-gold-500);
+    box-shadow: 0 0 0 3px rgb(201 164 92 / 0.2);
+  }
+  select::picker(select) {
+    margin-block: 0.5rem;
+    padding: 0.375rem;
+    min-width: anchor-size(width);
+    max-height: min(22rem, 60vh);
+    overflow-y: auto;
+    border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+    border-radius: 1rem;
+    background-color: inherit;
+    background-image: none;
+    color: inherit;
+    box-shadow: var(--shadow-lift);
+    opacity: 0;
+    translate: 0 -6px;
+    transition:
+      opacity 0.18s var(--ease-luxe),
+      translate 0.18s var(--ease-luxe),
+      display 0.18s allow-discrete,
+      overlay 0.18s allow-discrete;
+  }
+  select:open::picker(select) {
+    opacity: 1;
+    translate: 0 0;
+  }
+  @starting-style {
+    select:open::picker(select) {
+      opacity: 0;
+      translate: 0 -6px;
+    }
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  select option:hover,
+  select option:focus-visible {
+    outline: none;
+    background-color: color-mix(in srgb, var(--color-gold-500) 14%, transparent);
+  }
+  select option:checked {
+    font-weight: 600;
+    background-color: color-mix(in srgb, var(--color-gold-500) 22%, transparent);
+  }
+  select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--color-gold-600);
+  }
+  select option:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
