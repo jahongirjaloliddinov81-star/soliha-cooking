@@ -2,14 +2,13 @@
 
 import { getLocale } from "next-intl/server";
 import { z } from "zod";
-import { isSupabaseConfigured, publicEnv } from "@/config/env";
+import { isSupabaseConfigured } from "@/config/env";
 import { redirect } from "@/i18n/navigation";
 import { assertCapability, getSessionUser } from "@/lib/auth/guards";
-import { phoneEmail, staffEmail, USERNAME_RE } from "@/lib/auth/identity";
+import { staffEmail, USERNAME_RE } from "@/lib/auth/identity";
 import { staffHome, type AppRole } from "@/lib/auth/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
-import { normalizeUzPhone } from "@/lib/utils";
 import { getBusiness } from "@/server/business";
 import { rateLimit } from "@/server/request";
 
@@ -23,16 +22,11 @@ function safeNext(next: unknown): string | null {
   return next;
 }
 
-/** Resolve what the person typed (phone, email or staff username) to the account email. */
-async function resolveEmail(identifier: string): Promise<string | null> {
-  const id = identifier.trim();
-  if (id.includes("@")) return id.toLowerCase();
-  const phone = normalizeUzPhone(id);
-  if (phone) {
-    const { data } = await createAdminClient().from("profiles").select("email").eq("phone", phone).limit(1).maybeSingle();
-    return data?.email ?? phoneEmail(phone);
-  }
-  if (USERNAME_RE.test(id.toLowerCase())) return staffEmail(id);
+/** Staff sign in with the login (username) the administrator created; a real email also works. */
+function resolveEmail(identifier: string): string | null {
+  const id = identifier.trim().toLowerCase();
+  if (id.includes("@")) return id;
+  if (USERNAME_RE.test(id)) return staffEmail(id);
   return null;
 }
 
@@ -51,7 +45,7 @@ export async function loginAction(_prev: AuthState, form: FormData): Promise<Aut
   if (!parsed.success) return { error: "validation" };
   if (!(await rateLimit("login", 10, 600, parsed.data.identifier.toLowerCase()))) return { error: "rateLimited" };
 
-  const email = await resolveEmail(parsed.data.identifier);
+  const email = resolveEmail(parsed.data.identifier);
   if (!email) return { error: "invalid" };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password: parsed.data.password });
@@ -63,60 +57,9 @@ export async function loginAction(_prev: AuthState, form: FormData): Promise<Aut
   redirect({ href: staffHome(await rolesFor(supabase)) ?? "/account", locale });
 }
 
-const registerSchema = z.object({
-  fullName: z.string().trim().min(2).max(120),
-  phone: z.string().transform((v, ctx) => normalizeUzPhone(v) ?? (ctx.addIssue({ code: "custom", message: "phone" }), z.NEVER)),
-  email: z.union([z.literal(""), z.email().max(254)]),
-  password: z.string().min(8).max(200),
-});
-
-export async function registerAction(_prev: AuthState, form: FormData): Promise<AuthState> {
-  if (!isSupabaseConfigured()) return { error: "notConfigured" };
-  const parsed = registerSchema.safeParse({
-    fullName: form.get("fullName"),
-    phone: form.get("phone"),
-    email: form.get("email") ?? "",
-    password: form.get("password"),
-  });
-  if (!parsed.success) return { error: "validation", fields: Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])) };
-  if (!(await rateLimit("register", 5, 3600))) return { error: "rateLimited" };
-
-  const admin = createAdminClient();
-  const { data: taken } = await admin.from("profiles").select("id").eq("phone", parsed.data.phone).limit(1).maybeSingle();
-  if (taken) return { error: "phoneTaken" };
-
-  const locale = await getLocale();
-  const email = parsed.data.email ? parsed.data.email.toLowerCase() : phoneEmail(parsed.data.phone);
-  const { error } = await admin.auth.admin.createUser({
-    email,
-    password: parsed.data.password,
-    email_confirm: true,
-    user_metadata: { full_name: parsed.data.fullName, phone: parsed.data.phone, locale },
-  });
-  if (error) return { error: /already|registered|exists/i.test(error.message) ? "emailTaken" : "generic" };
-
-  const supabase = await createClient();
-  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: parsed.data.password });
-  if (signInError) return { error: "generic" };
-  redirect({ href: safeNext(form.get("next")) ?? "/account", locale });
-}
-
 export async function logoutAction() {
   if (isSupabaseConfigured()) await (await createClient()).auth.signOut();
   redirect({ href: "/", locale: await getLocale() });
-}
-
-/** Password reset by email (only for accounts with a real email address). */
-export async function requestPasswordReset(_prev: AuthState, form: FormData): Promise<AuthState> {
-  const parsed = z.email().safeParse(String(form.get("email") ?? "").trim());
-  if (!parsed.success) return { error: "validation" };
-  if (!(await rateLimit("reset", 3, 3600))) return { error: "rateLimited" };
-  const supabase = await createClient();
-  const locale = await getLocale();
-  await supabase.auth.resetPasswordForEmail(parsed.data, {
-    redirectTo: `${publicEnv.siteUrl}/auth/confirm?next=${encodeURIComponent(`${locale === "ru" ? "/ru" : ""}/account/password`)}`,
-  });
-  return { ok: true }; // same answer whether or not the email exists
 }
 
 export async function changePassword(_prev: AuthState, form: FormData): Promise<AuthState> {

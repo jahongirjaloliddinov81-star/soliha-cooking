@@ -99,6 +99,17 @@ Sign in at `/login`. Staff land on their own screen automatically: admins → `/
 5. Admin → Notifications → *Add chat* → paste the chat ID → *Test message*.
 New orders, cake requests, reservations and contact messages now arrive with buttons (Confirm, Preparing, Ready…).
 
+## Customer sign-in (no passwords)
+Customers never register with a password:
+* **Phone + Telegram code** — they type their number, the code arrives in Telegram. Needs the Telegram bot set up (section above). The first time, they open the bot and press *Share number*; after that codes arrive automatically.
+  Optional: `TELEGRAM_GATEWAY_TOKEN` (gateway.telegram.org, paid per code) sends codes without opening the bot.
+* **Google (Gmail)** — the button appears automatically once Google is switched on in Supabase:
+  1. https://console.cloud.google.com → create a project → *APIs & Services → OAuth consent screen* (External, app name SOLIHA COOKING).
+  2. *Credentials → Create credentials → OAuth client ID → Web application*.
+     Authorized redirect URI: `https://oadqdzxoxzifmdmlxjzi.supabase.co/auth/v1/callback`
+  3. Copy the Client ID and Client secret → Supabase → *Authentication → Sign In / Providers → Google* → paste → Enable.
+* **Staff** sign in with the login and password the admin created (small "Staff" link on the login page).
+
 ## SMS (optional)
 Set `SMS_PROVIDER=eskiz`, `SMS_API_KEY=your-eskiz-email:your-eskiz-password`, `SMS_SENDER=4546` in Vercel, redeploy, then enable *SMS to customers* in Admin → Notifications.
 

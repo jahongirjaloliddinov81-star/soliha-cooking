@@ -25,7 +25,7 @@ export default async function AccountLayout({ children, params }: LayoutProps<"/
         </form>
       </div>
       <div className="grid gap-8 lg:grid-cols-[15rem_1fr]">
-        <AccountNav />
+        <AccountNav showPassword={user.roles.length > 0} />
         <div className="min-w-0">{children}</div>
       </div>
     </Container>

@@ -15,12 +15,12 @@ const items = [
   { href: "/account/password", key: "password", icon: KeyRound },
 ] as const;
 
-export function AccountNav() {
+export function AccountNav({ showPassword = false }: { showPassword?: boolean }) {
   const t = useTranslations("account");
   const pathname = usePathname();
   return (
     <nav aria-label={t("eyebrow")} className="-mx-4 flex gap-2 overflow-x-auto px-4 lg:mx-0 lg:flex-col lg:px-0">
-      {items.map(({ href, key, icon: Icon }) => {
+      {items.filter((i) => showPassword || i.key !== "password").map(({ href, key, icon: Icon }) => {
         const active = pathname === href;
         return (
           <Link

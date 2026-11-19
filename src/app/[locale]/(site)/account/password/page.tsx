@@ -3,11 +3,14 @@ import { Card } from "@/components/ui/primitives";
 import { ChangePasswordForm } from "@/features/auth/auth-forms";
 import { requirePageUser } from "@/lib/auth/guards";
 import type { Locale } from "@/i18n/routing";
+import { redirect } from "@/i18n/navigation";
 
 export default async function PasswordPage({ params }: PageProps<"/[locale]/account/password">) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
-  await requirePageUser("/account/password");
+  const user = await requirePageUser("/account/password");
+  // Customers sign in with Telegram/Google and have no password; only staff accounts do.
+  if (!user.roles.length) redirect({ href: "/account", locale });
   const t = await getTranslations("auth");
   return (
     <Card className="max-w-lg p-6">
