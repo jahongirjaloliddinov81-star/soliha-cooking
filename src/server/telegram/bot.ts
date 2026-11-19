@@ -385,6 +385,7 @@ async function adminCommand(db: Db, business: Business, account: TgAccount, comm
 
   const buttons = [
     can(roles, "dashboard.view") ? [webAppButton(t.openAdmin, "/admin")] : null,
+    managesOrders ? [webAppButton(account.language === "ru" ? "🎂 Заявки на торт" : "🎂 Tort so'rovlari", "/admin/custom-cakes"), webAppButton(account.language === "ru" ? "📅 Брони" : "📅 Bandlovlar", "/admin/reservations")] : null,
     can(roles, "kitchen.view") ? [webAppButton(t.openKitchen, "/kitchen")] : null,
     can(roles, "delivery.myOrders") ? [webAppButton(t.openCourier, "/courier")] : null,
     managesOrders ? [{ text: t.newOrders, callback_data: "adm:new" }, { text: t.dashboard, callback_data: "adm:dash" }] : null,

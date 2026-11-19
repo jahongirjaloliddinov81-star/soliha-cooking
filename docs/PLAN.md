@@ -88,10 +88,13 @@ Legend: ✅ done · 🔜 next · ⬜ not started. Each phase ends with: typechec
 - ✅ Tests: kitchen/courier routing, re-assignment, kitchen projection has no personal data
 
 ### Next
-- ⬜ 8C Mini App polish: compact header in Telegram, Telegram MainButton for cart/checkout, haptics
+- ✅ 8C Mini App: Telegram MainButton "Checkout" on the cart, back button, no footer inside Telegram
 - ⬜ 8D Native custom-cake chat flow with photo upload; reservation slots inside the chat
-- ⬜ 8E Admin in Telegram: quotes for custom cakes, reservation reschedule, courier assignment from chat
-- ⬜ 8F Marketing broadcasts only to `notify_marketing = true`; admin UI for it
+- ✅ 8E (part) Admin menu in Telegram opens custom-cake requests and reservations in the Mini App; pickup orders can be closed from Telegram ("customer picked up")
+- ⬜ 8E (rest) quotes typed directly in the chat
+- ✅ 8F Marketing broadcast (Admin → Notifications) only to customers with `notify_marketing = true`, through the outbox
+- ✅ Admin live notification centre: bell with counts (orders, cakes, reservations, messages), instant toast + chime (Realtime), tab title count
+- ✅ Fixes: mobile menu rendered in body (was trapped by header blur), logos link to the main page, kitchen sound preference no longer touches storage on the server
 - ⬜ 8G End-to-end tests (Playwright) for website ⇄ Telegram flows
 - ⬜ Online payments (Click / Payme) — needs merchant contract and keys
 

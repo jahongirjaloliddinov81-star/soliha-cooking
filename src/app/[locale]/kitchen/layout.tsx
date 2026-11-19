@@ -23,7 +23,7 @@ export default async function KitchenLayout({ children, params }: LayoutProps<"/
       <TelegramBridgeIfApp />
       <header className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
         <div>
-          <p className="font-display text-2xl font-semibold">{t("title")}</p>
+          <Link href="/" className="font-display text-2xl font-semibold hover:text-gold-400" aria-label="SOLIHA COOKING">SOLIHA · {t("title")}</Link>
           <p className="text-xs text-chocolate-300">{user.fullName ?? user.email}</p>
         </div>
         <div className="flex items-center gap-2">

@@ -1093,7 +1093,14 @@
     "openLink": "Открыть в Telegram",
     "staffLinked": "Сотрудник: {name}",
     "telegramSetupHint": "При подключении webhook также настраиваются команды бота и кнопка меню «SOLIHA» (приложение).",
-    "ev_kitchen_order": "Заказ для кухни (без телефона и адреса)"
+    "ev_kitchen_order": "Заказ для кухни (без телефона и адреса)",
+    "broadcastTitle": "Рассылка акции (Telegram)",
+    "broadcastHint": "Отправляется клиентам, которые подключили Telegram и включили «Акции». Сейчас: {count}.",
+    "broadcastTextUz": "Текст (узбекский) *",
+    "broadcastTextRu": "Текст (русский, необязательно)",
+    "broadcastSend": "Отправить",
+    "broadcastQueued": "Рассылка поставлена в очередь и отправляется",
+    "broadcastConfirm": "Отправить сообщение {count} клиентам?"
   },
   "k": {
     "accept": "Принял",
@@ -1184,5 +1191,22 @@
     "confirmUnlink": "Отключить Telegram от аккаунта? Уведомления перестанут приходить.",
     "saved": "Сохранено",
     "blocked": "Бот заблокирован — уведомления не доставляются. Откройте бота снова и нажмите «Start»."
+  },
+  "alerts": {
+    "title": "Уведомления: {count}",
+    "heading": "Уведомления",
+    "newTitle": "🔔 Новое!",
+    "open": "Открыть",
+    "order": "Новый заказ #{number} — {name}",
+    "cake": "Заявка на торт #{number} — {name}",
+    "reservation": "Новая бронь #{number} — {name}",
+    "message": "Сообщение: {name}",
+    "empty": "Всё обработано ✅",
+    "soundOn": "Звук вкл.",
+    "soundOff": "Звук выкл.",
+    "count_orders": "новых заказов",
+    "count_cakes": "заявок на торт",
+    "count_reservations": "броней",
+    "count_messages": "сообщений"
   }
 }

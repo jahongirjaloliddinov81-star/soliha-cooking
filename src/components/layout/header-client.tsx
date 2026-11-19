@@ -3,7 +3,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, Phone, ShoppingBag, UserRound, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { cartCount, useCart } from "@/features/cart/cart-store";
 import { NotificationBell } from "@/features/notifications/notification-bell";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -61,6 +62,10 @@ export function HeaderClient({
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  // The menu is rendered into <body>: the header's backdrop blur would otherwise trap
+  // the fixed panel inside the 72px header (panel without background over the page).
+  const mounted = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   const active = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -140,6 +145,7 @@ export function HeaderClient({
         </div>
       </div>
 
+      {mounted && createPortal(
       <AnimatePresence>
         {open && (
           <>
@@ -154,14 +160,14 @@ export function HeaderClient({
               role="dialog"
               aria-modal="true"
               aria-label={tc("openMenu")}
-              className="fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col bg-ivory p-6 shadow-lift xl:hidden"
+              className="fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-ivory p-6 shadow-lift xl:hidden"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", damping: 30, stiffness: 300 }}
             >
               <div className="flex items-center justify-between">
-                {logo}
+                <Link href="/" aria-label="SOLIHA COOKING" onClick={() => setOpen(false)}>{logo}</Link>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -197,7 +203,8 @@ export function HeaderClient({
             </motion.aside>
           </>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body)}
     </header>
   );
 }

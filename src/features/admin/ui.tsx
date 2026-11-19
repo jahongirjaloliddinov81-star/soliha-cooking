@@ -119,7 +119,9 @@ export function ActionForm({
   className,
   resetOnSuccess,
   onDone,
+  confirm: confirmText,
 }: {
+  confirm?: string;
   action: (form: FormData) => Promise<AnyResult>;
   children: ReactNode;
   success?: string;
@@ -136,6 +138,7 @@ export function ActionForm({
       aria-busy={pending}
       onSubmit={(e) => {
         e.preventDefault();
+        if (confirmText && !window.confirm(confirmText)) return;
         const el = e.currentTarget;
         const fd = new FormData(el);
         start(async () => {

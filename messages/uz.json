@@ -1093,7 +1093,14 @@
     "openLink": "Telegramda ochish",
     "staffLinked": "Xodim: {name}",
     "telegramSetupHint": "Webhook ulanganda botning buyruqlari va «SOLIHA» menyu tugmasi (ilova) ham sozlanadi.",
-    "ev_kitchen_order": "Oshxona uchun buyurtma (telefon va manzilsiz)"
+    "ev_kitchen_order": "Oshxona uchun buyurtma (telefon va manzilsiz)",
+    "broadcastTitle": "Aksiya xabari (Telegram)",
+    "broadcastHint": "Telegramni ulagan va «Aksiya xabarlari»ni yoqqan mijozlarga yuboriladi. Hozir: {count} ta mijoz.",
+    "broadcastTextUz": "Matn (o'zbekcha) *",
+    "broadcastTextRu": "Matn (ruscha, ixtiyoriy)",
+    "broadcastSend": "Yuborish",
+    "broadcastQueued": "Xabar navbatga qo'yildi va yuborilmoqda",
+    "broadcastConfirm": "Xabar {count} ta mijozga yuborilsinmi?"
   },
   "k": {
     "accept": "Qabul qildim",
@@ -1184,5 +1191,22 @@
     "confirmUnlink": "Telegram hisobdan uzilsinmi? Xabarlar kelmay qoladi.",
     "saved": "Saqlandi",
     "blocked": "Bot bloklangan — xabarlar yuborilmayapti. Botni qayta oching va «Start» ni bosing."
+  },
+  "alerts": {
+    "title": "Bildirishnomalar: {count}",
+    "heading": "Bildirishnomalar",
+    "newTitle": "🔔 Yangi!",
+    "open": "Ochish",
+    "order": "Yangi buyurtma #{number} — {name}",
+    "cake": "Tort so'rovi #{number} — {name}",
+    "reservation": "Yangi bandlov #{number} — {name}",
+    "message": "Xabar: {name}",
+    "empty": "Hammasi ko'rib chiqilgan ✅",
+    "soundOn": "Ovoz yoniq",
+    "soundOff": "Ovoz o'chiq",
+    "count_orders": "yangi buyurtma",
+    "count_cakes": "tort so'rovi",
+    "count_reservations": "bandlov",
+    "count_messages": "xabar"
   }
 }

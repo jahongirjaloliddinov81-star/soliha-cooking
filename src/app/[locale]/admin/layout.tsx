@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { TelegramBridgeIfApp } from "@/features/telegram/telegram-app-only";
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { AdminAlerts } from "@/features/admin/admin-alerts";
 import { AdminNavLinks } from "@/features/admin/nav-links";
 import { adminNav } from "@/features/admin/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -44,7 +45,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
       <TelegramBridgeIfApp />
       <aside className="border-b border-border bg-chocolate-900 text-chocolate-100 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0">
         <div className="flex items-center justify-between gap-3 p-5 lg:block">
-          <Link href="/admin" aria-label={t("title")}>
+          <Link href="/" aria-label="SOLIHA COOKING">
             <Logo src={business?.settings.logo_url} tone="light" />
           </Link>
           <p className="hidden text-xs uppercase tracking-[0.2em] text-gold-400 lg:mt-3 lg:block">{t("title")}</p>
@@ -61,6 +62,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
             <p className="text-muted">{user.roles.map((r) => tr(r)).join(", ")}</p>
           </div>
           <div className="flex items-center gap-2">
+            {business && <AdminAlerts businessId={business.id} />}
             <LanguageSwitcher />
             <Link href="/" className="inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm hover:bg-chocolate-900/5">
               <ExternalLink className="size-4" aria-hidden /> {t("toSite")}

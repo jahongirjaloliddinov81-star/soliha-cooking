@@ -6,6 +6,12 @@ export type TelegramWebApp = {
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
   requestContact?(cb: (sent: boolean) => void): void;
+  HapticFeedback?: { notificationOccurred(type: "success" | "warning" | "error"): void };
+  MainButton: {
+    setText(text: string): void; show(): void; hide(): void;
+    onClick(cb: () => void): void; offClick(cb: () => void): void;
+    setParams?(p: { color?: string; text_color?: string }): void;
+  };
   BackButton: { show(): void; hide(): void; onClick(cb: () => void): void; offClick(cb: () => void): void };
 };
 

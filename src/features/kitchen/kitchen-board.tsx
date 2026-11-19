@@ -44,6 +44,7 @@ function beep() {
 }
 
 const readSound = () => {
+  if (typeof window === "undefined") return true;
   try { return localStorage.getItem("kitchen-sound") !== "off"; } catch { return true; }
 };
 

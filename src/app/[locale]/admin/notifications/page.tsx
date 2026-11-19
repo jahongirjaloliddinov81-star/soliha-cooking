@@ -5,9 +5,10 @@ import { ProcessOutboxButton, TelegramPanel, TestMessageButton } from "@/feature
 import { ActionButton, ActionForm, AdminCard, Toggle } from "@/features/admin/ui";
 import { publicEnv } from "@/config/env";
 import { serverEnv } from "@/config/server-env";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { cn } from "@/lib/utils";
 import { TelegramLinkButton } from "@/features/telegram/link-button";
-import { createGroupLink, deleteTelegramChat, retryOutboxItem, saveTelegramChat, saveTemplate, setNotificationToggles } from "@/server/actions/admin/settings";
+import { createGroupLink, deleteTelegramChat, sendTelegramBroadcast, retryOutboxItem, saveTelegramChat, saveTemplate, setNotificationToggles } from "@/server/actions/admin/settings";
 import { createMyTelegramLink } from "@/server/actions/telegram";
 import { fmtDateTime, staffPage } from "@/server/admin/page";
 import { DEFAULT_TEMPLATES } from "@/server/notify/telegram";
@@ -29,6 +30,13 @@ export default async function AdminNotificationsPage({ params }: PageProps<"/[lo
     ? await db.from("staff_members").select("user_id, display_name").eq("business_id", business.id).in("user_id", staffIds)
     : { data: [] as { user_id: string; display_name: string | null }[] };
   const staffNames = new Map((staffRows ?? []).map((r) => [r.user_id, r.display_name ?? "—"]));
+  const { count: subscribers } = await createAdminClient()
+    .from("telegram_accounts")
+    .select("id", { count: "exact", head: true })
+    .eq("business_id", business.id)
+    .eq("notify_marketing", true)
+    .is("blocked_at", null)
+    .not("user_id", "is", null);
   const smsConfigured = !!serverEnv.smsProvider && !!serverEnv.smsApiKey;
 
   return (
@@ -85,6 +93,16 @@ export default async function AdminNotificationsPage({ params }: PageProps<"/[lo
             );
           })}
         </ul>
+      </AdminCard>
+
+      <AdminCard title={t("broadcastTitle")}>
+        <p className="mb-4 text-sm text-muted">{t("broadcastHint", { count: subscribers ?? 0 })}</p>
+        <ActionForm action={sendTelegramBroadcast} success={t("broadcastQueued")} resetOnSuccess confirm={t("broadcastConfirm", { count: subscribers ?? 0 })} className="space-y-3">
+          <div><Label htmlFor="bc-uz">{t("broadcastTextUz")}</Label><textarea id="bc-uz" name="text_uz" rows={4} required minLength={5} maxLength={1500} className="w-full rounded-xl border border-border p-3 text-sm" /></div>
+          <div><Label htmlFor="bc-ru">{t("broadcastTextRu")}</Label><textarea id="bc-ru" name="text_ru" rows={4} maxLength={1500} className="w-full rounded-xl border border-border p-3 text-sm" /></div>
+          <div><Label htmlFor="bc-link">{t("linkUrl")}</Label><Input id="bc-link" name="link" placeholder="/menu" /><p className="mt-1 text-xs text-muted">{t("linkUrlHint")}</p></div>
+          <Button type="submit" size="sm" disabled={!subscribers}>{t("broadcastSend")}</Button>
+        </ActionForm>
       </AdminCard>
 
       <AdminCard title={t("templates")}>

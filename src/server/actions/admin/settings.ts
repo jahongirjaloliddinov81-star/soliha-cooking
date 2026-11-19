@@ -1,6 +1,7 @@
 "use server";
 
 import { randomBytes } from "node:crypto";
+import { after } from "next/server";
 import { z } from "zod";
 import { publicEnv } from "@/config/env";
 import { serverEnv } from "@/config/server-env";
@@ -243,5 +244,37 @@ export async function resetStaffPassword(memberId: string) {
     const { error } = await admin.auth.admin.updateUserById(m.user_id, { password });
     if (error) throw new Error(error.message);
     return { password }; // shown once to the admin, never stored
+  });
+}
+
+// ---------------------------------------------------------------- Telegram broadcast (marketing)
+/**
+ * Send a promotion to every customer who connected Telegram AND switched "Aksiya xabarlari" on.
+ * Goes through the outbox (retries, blocked bots skipped, never twice to the same person).
+ */
+export async function sendTelegramBroadcast(form: FormData) {
+  const uz = String(form.get("text_uz") ?? "").trim().slice(0, 1500);
+  const ru = String(form.get("text_ru") ?? "").trim().slice(0, 1500);
+  const link = String(form.get("link") ?? "").trim();
+  if (uz.length < 5) return fail("VALIDATION", { text_uz: "min" });
+  if (link && !/^\/[\w\-/?=&%.]*$/.test(link)) return fail("VALIDATION", { link: "invalid" });
+  return adminAction<{ queued: number }>("promotions.manage", async ({ businessId }) => {
+    const admin = createAdminClient();
+    const { data: accounts } = await admin
+      .from("telegram_accounts")
+      .select("id, chat_id, language")
+      .eq("business_id", businessId)
+      .eq("notify_marketing", true)
+      .is("blocked_at", null)
+      .not("user_id", "is", null);
+    const id = randomBytes(6).toString("hex");
+    const rows = (accounts ?? []).map((a) => ({
+      business_id: businessId, event: "marketing.broadcast", channel: "telegram" as const, recipient: String(a.chat_id),
+      payload: { entity: "broadcast", text: { uz, ru: ru || null }, link: link || null, locale: a.language, account: a.id },
+      dedupe_key: `bc:${id}:${a.id}`,
+    }));
+    if (rows.length) must(await admin.from("notification_outbox").insert(rows));
+    after(() => processOutbox({ limit: 50 }));
+    return { queued: rows.length };
   });
 }

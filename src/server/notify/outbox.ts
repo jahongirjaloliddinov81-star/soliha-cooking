@@ -19,17 +19,39 @@ type OutboxRow = {
   };
 };
 
-/** Personal message to a customer (order / reservation / custom cake update). */
+const CUSTOMER_EMOJI: Record<string, string> = {
+  "order.received": "🧾", "order.confirmed": "✅", "order.preparing": "👩‍🍳", "order.ready": "🎉",
+  "order.on_the_way": "🚚", "order.delivered": "💝", "order.picked_up": "💝", "order.cancelled": "❌",
+};
+
+/**
+ * Personal message to a customer (order / reservation / custom cake update):
+ * a short headline and the number only — details open with the "Batafsil" button.
+ */
 function buildCustomerTelegram(row: OutboxRow): { text: string; reply_markup?: unknown } | null {
   const p = row.payload;
   if (!p.title) return null;
   const lang = p.locale === "ru" ? "ru" : "uz";
-  const text = `🎂 <b>${esc(tr(p.title, lang))}</b>${p.body ? `\n\n${esc(tr(p.body, lang))}` : ""}`;
+  const emoji = CUSTOMER_EMOJI[row.event] ?? (row.event.startsWith("reservation") ? "📅" : row.event.startsWith("custom_cake") ? "🎂" : "🔔");
+  const number = /[A-Z]{2}(?:-[A-Z])?-\d{3,}/.exec(`${p.body?.uz ?? ""} ${p.title.uz}`)?.[0];
+  const text = `${emoji} <b>${esc(tr(p.title, lang))}</b>${number ? `\n#${esc(number)}` : ""}`;
   const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
-  if (!p.link?.startsWith("/") || !site) return { text };
+  if (!p.link?.startsWith("/") || !site) return { text: p.body ? `${text}\n\n${esc(tr(p.body, lang))}` : text };
   const label = lang === "ru" ? "📄 Подробнее" : "📄 Batafsil";
   const url = `${site}/tg?to=${encodeURIComponent(p.link)}`;
   return { text, reply_markup: { inline_keyboard: [[site.startsWith("https://") ? { text: label, web_app: { url } } : { text: label, url }]] } };
+}
+
+/** Promotion sent by an administrator to customers who opted in to marketing messages. */
+function buildBroadcast(row: OutboxRow): { text: string; reply_markup?: unknown } | null {
+  const p = row.payload as OutboxRow["payload"] & { text?: unknown };
+  const t = p.text as I18nText | undefined;
+  if (!t?.uz) return null;
+  const lang = p.locale === "ru" ? "ru" : "uz";
+  const text = `🎁 <b>SOLIHA COOKING</b>\n\n${esc(tr(t, lang))}`;
+  const site = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  if (!p.link?.startsWith("/") || !site.startsWith("https://")) return { text };
+  return { text, reply_markup: { inline_keyboard: [[{ text: lang === "ru" ? "🎂 Открыть" : "🎂 Ochish", web_app: { url: `${site}/tg?to=${encodeURIComponent(p.link)}` } }]] } };
 }
 
 async function loadTemplate(businessId: string, event: string) {
@@ -146,6 +168,7 @@ export async function processOutbox({ limit = 20 }: { limit?: number } = {}) {
           entity === "customer" ? buildCustomerTelegram(row)
           : entity === "kitchen" ? await kitchenMessage(row.payload.id!)
           : entity === "delivery" ? await deliveryMessage(row.payload.id!)
+          : entity === "broadcast" ? buildBroadcast(row)
           : await buildTelegram(row);
         if (!msg) {
           await report(row.id, "skipped", "TEMPLATE_DISABLED_OR_ENTITY_MISSING", null);
@@ -178,7 +201,7 @@ export async function processOutbox({ limit = 20 }: { limit?: number } = {}) {
     } catch (e) {
       const message = (e as Error).message;
       // The person blocked the bot or deleted the chat: stop trying and remember it.
-      if ((row.payload.entity === "customer" || row.payload.entity === "delivery") && /blocked|deactivated|chat not found|Forbidden/i.test(message)) {
+      if (["customer", "delivery", "broadcast"].includes(row.payload.entity ?? "") && /blocked|deactivated|chat not found|Forbidden/i.test(message)) {
         if (row.payload.account) await db.from("telegram_accounts").update({ blocked_at: new Date().toISOString() }).eq("id", row.payload.account);
         await report(row.id, "skipped", `RECIPIENT_UNAVAILABLE: ${message}`.slice(0, 500), null);
         results.skipped++;
