@@ -73,7 +73,7 @@ export function HeaderClient({
     <header
       className={cn(
         "sticky top-0 z-40 transition-all duration-500",
-        scrolled ? "border-b border-border/70 bg-ivory/85 shadow-soft backdrop-blur-xl" : "bg-ivory/60 backdrop-blur-md",
+        scrolled ? "border-b border-border/70 bg-white/85 shadow-soft backdrop-blur-xl" : "bg-white/70 backdrop-blur-md",
       )}
     >
       <div className="mx-auto flex h-18 w-full max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
@@ -160,7 +160,7 @@ export function HeaderClient({
               role="dialog"
               aria-modal="true"
               aria-label={tc("openMenu")}
-              className="fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-ivory p-6 shadow-lift xl:hidden"
+              className="fixed inset-y-0 right-0 z-50 flex w-[min(22rem,88vw)] flex-col overflow-y-auto bg-white p-6 shadow-lift xl:hidden"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}

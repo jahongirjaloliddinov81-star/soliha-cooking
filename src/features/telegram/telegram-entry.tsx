@@ -37,8 +37,8 @@ export function TelegramEntry({ to }: { to: string }) {
     if (!wa) return setState({ kind: "notTelegram" });
     wa.ready();
     wa.expand();
-    wa.setHeaderColor?.("#FAF6F0");
-    wa.setBackgroundColor?.("#FAF6F0");
+    wa.setHeaderColor?.("#FFFFFF");
+    wa.setBackgroundColor?.("#FFFFFF");
     const r = await signIn();
     if (r !== "ok") setState({ kind: r === "notLinked" ? "notLinked" : "error" });
   }, [signIn]);
@@ -62,7 +62,7 @@ export function TelegramEntry({ to }: { to: string }) {
   const loginHref = `/login?next=${encodeURIComponent(to)}`;
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-ivory px-6 text-center">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-white px-6 text-center">
       <Script src={TELEGRAM_SDK_URL} strategy="afterInteractive" onReady={() => void onSdk()} onError={() => setState({ kind: "notTelegram" })} />
       <span className="inline-flex flex-col leading-none text-chocolate-900" aria-label="SOLIHA COOKING">
         <span className="font-display text-3xl font-semibold tracking-[0.18em]">SOLIHA</span>

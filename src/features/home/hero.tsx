@@ -47,23 +47,6 @@ export function Hero({
         my.set((e.clientY / window.innerHeight) * 2 - 1);
       }}
     >
-      {/* Animated background */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 [mask-image:linear-gradient(to_bottom,black_75%,transparent)]">
-        <motion.div
-          className="absolute -right-48 -top-48 size-[42rem] rounded-full bg-blush-200/60 blur-3xl"
-          animate={reduce ? {} : { scale: [1, 1.08, 1], x: [0, -30, 0] }}
-          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="absolute -bottom-56 -left-40 size-[34rem] rounded-full bg-gold-100/80 blur-3xl"
-          animate={reduce ? {} : { scale: [1, 1.12, 1], y: [0, -24, 0] }}
-          transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <svg className="absolute inset-0 h-full w-full opacity-[0.05]" aria-hidden>
-          <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" /></filter>
-          <rect width="100%" height="100%" filter="url(#grain)" />
-        </svg>
-      </div>
 
       <div className="mx-auto grid min-h-[calc(100dvh-4.5rem)] w-full max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:px-8 lg:py-20">
         <div className="relative z-10">

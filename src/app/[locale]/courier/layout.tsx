@@ -16,7 +16,7 @@ export default async function CourierLayout({ children, params }: LayoutProps<"/
   const t = await getTranslations("k");
   const tn = await getTranslations("nav");
   return (
-    <div className="min-h-dvh bg-ivory">
+    <div className="min-h-dvh bg-white">
       <TelegramBridgeIfApp />
       <header className="flex items-center justify-between gap-3 border-b border-border bg-white px-4 py-3">
         <div>

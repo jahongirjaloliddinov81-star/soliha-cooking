@@ -41,7 +41,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const items = adminNav.filter((i) => can(user.roles, i.capability)).map((i) => ({ href: i.href, icon: i.icon, label: tn(i.labelKey as never), badge: badges[i.href] }));
 
   return (
-    <div className="min-h-dvh bg-[#f7f3ee] lg:grid lg:grid-cols-[260px_1fr]">
+    <div className="min-h-dvh bg-white lg:grid lg:grid-cols-[260px_1fr]">
       <TelegramBridgeIfApp />
       <aside className="border-b border-border bg-chocolate-900 text-chocolate-100 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0">
         <div className="flex items-center justify-between gap-3 p-5 lg:block">
