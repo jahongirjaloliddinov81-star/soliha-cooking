@@ -13,6 +13,8 @@ export type SessionUser = {
   email: string | null;
   fullName: string | null;
   roles: AppRole[];        // roles in the current business
+  /** false for a brand-new customer who has not finished sign-up (/welcome) yet */
+  onboarded: boolean;
 };
 
 /** Current signed-in user (verified on the server) with roles for this business. */
@@ -27,7 +29,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const business = await getBusiness();
   const [{ data: roleRows }, { data: profile }] = await Promise.all([
     supabase.rpc("my_staff_roles"),
-    supabase.from("profiles").select("full_name").eq("id", auth.user.id).maybeSingle(),
+    supabase.from("profiles").select("full_name, onboarded_at").eq("id", auth.user.id).maybeSingle(),
   ]);
 
   const roles = ((roleRows ?? []) as { business_id: string; role: AppRole }[])
@@ -39,6 +41,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     email: auth.user.email ?? null,
     fullName: profile?.full_name ?? null,
     roles,
+    onboarded: roles.length > 0 || !!profile?.onboarded_at,
   };
 });
 

@@ -21,8 +21,9 @@ function useSaved(state: ActionResult | undefined, msg: string, reset?: () => vo
   }, [state, msg, reset, te]);
 }
 
-export function ProfileForm({ fullName, phone, email, preferredLocale }: { fullName: string; phone: string; email: string | null; preferredLocale: string }) {
+export function ProfileForm({ fullName, username, birthDate, phone, email, preferredLocale }: { fullName: string; username: string; birthDate: string; phone: string; email: string | null; preferredLocale: string }) {
   const t = useTranslations("account");
+  const tw = useTranslations("welcome");
   const tv = useTranslations("validation");
   const [state, action, pending] = useActionState<ActionResult | undefined, FormData>(updateProfile, undefined);
   useSaved(state, t("saved"));
@@ -33,6 +34,19 @@ export function ProfileForm({ fullName, phone, email, preferredLocale }: { fullN
         <Label htmlFor="p-name">{t("fullName")}</Label>
         <Input id="p-name" name="fullName" defaultValue={fullName} required minLength={2} aria-invalid={!!f.fullName} />
         <FieldError>{f.fullName && tv("minLength", { min: 2 })}</FieldError>
+      </div>
+      <div>
+        <Label htmlFor="p-username">{tw("username")}</Label>
+        <div className="relative">
+          <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-chocolate-400">@</span>
+          <Input id="p-username" name="username" defaultValue={username} minLength={3} maxLength={30} autoCapitalize="none" spellCheck={false} className="pl-8" aria-invalid={!!f.username} />
+        </div>
+        <FieldError>{f.username && (f.username === "taken" ? tw("usernameTaken") : tw("usernameInvalid"))}</FieldError>
+      </div>
+      <div>
+        <Label htmlFor="p-birth">{tw("birthDate")}</Label>
+        <Input id="p-birth" name="birthDate" type="date" min="1900-01-01" defaultValue={birthDate} aria-invalid={!!f.birthDate} />
+        <FieldError>{f.birthDate && tw("birthDateInvalid")}</FieldError>
       </div>
       <div>
         <Label htmlFor="p-phone">{t("phone")}</Label>

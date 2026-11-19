@@ -5,7 +5,7 @@ import { z } from "zod";
 import { isSupabaseConfigured } from "@/config/env";
 import { redirect } from "@/i18n/navigation";
 import { assertCapability, getSessionUser } from "@/lib/auth/guards";
-import { staffEmail, USERNAME_RE } from "@/lib/auth/identity";
+import { safeNext, staffEmail, USERNAME_RE } from "@/lib/auth/identity";
 import { staffHome, type AppRole } from "@/lib/auth/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -15,12 +15,6 @@ import { rateLimit } from "@/server/request";
 export type AuthState =
   | { error?: "invalid" | "rateLimited" | "notConfigured" | "validation" | "phoneTaken" | "emailTaken" | "generic"; fields?: Record<string, string>; ok?: boolean }
   | undefined;
-
-/** Only allow same-site relative redirects ("/admin", not "//evil.com"). */
-function safeNext(next: unknown): string | null {
-  if (typeof next !== "string" || !next.startsWith("/") || next.startsWith("//") || next.includes("\\")) return null;
-  return next;
-}
 
 /** Staff sign in with the login (username) the administrator created; a real email also works. */
 function resolveEmail(identifier: string): string | null {

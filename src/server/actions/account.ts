@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { fail, type ActionResult } from "@/lib/errors";
 import { getSessionUser } from "@/lib/auth/guards";
+import { CUSTOMER_USERNAME_RE, safeNext } from "@/lib/auth/identity";
+import { redirect } from "@/i18n/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { normalizeUzPhone } from "@/lib/utils";
@@ -12,22 +14,103 @@ import { rateLimit } from "@/server/request";
 
 const phone = z.string().transform((v, ctx) => normalizeUzPhone(v) ?? (ctx.addIssue({ code: "custom", message: "phone" }), z.NEVER));
 
+const username = z
+  .string()
+  .trim()
+  .transform((v) => v.replace(/^@/, "").toLowerCase())
+  .refine((v) => CUSTOMER_USERNAME_RE.test(v), "username");
+
+/** In the profile editor the username may be left empty (staff accounts have none). */
+const optionalUsername = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => (v ? v.replace(/^@/, "").toLowerCase() : null))
+  .refine((v) => v === null || CUSTOMER_USERNAME_RE.test(v), "username");
+
+const birthDate = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => v || null)
+  .refine((v) => v === null || (/^\d{4}-\d{2}-\d{2}$/.test(v) && v >= "1900-01-01" && new Date(v).getTime() <= Date.now()), "birthDate");
+
+/** Field errors for "already used by someone else" checks. */
+async function taken(userId: string, fields: { username?: string | null; phone?: string | null }) {
+  const db = createAdminClient();
+  const out: Record<string, string> = {};
+  if (fields.username) {
+    const { data } = await db.from("profiles").select("id").eq("username", fields.username).neq("id", userId).limit(1).maybeSingle();
+    if (data) out.username = "taken";
+  }
+  if (fields.phone) {
+    const { data } = await db.from("profiles").select("id").eq("phone", fields.phone).neq("id", userId).limit(1).maybeSingle();
+    if (data) out.phone = "taken";
+  }
+  return out;
+}
+
+const fieldErrors = (issues: z.core.$ZodIssue[]) => Object.fromEntries(issues.map((i) => [String(i.path[0]), i.message]));
+
 export async function updateProfile(_: unknown, form: FormData): Promise<ActionResult> {
   const user = await getSessionUser();
   if (!user) return fail("FORBIDDEN");
   const parsed = z
-    .object({ fullName: z.string().trim().min(2).max(120), phone, preferredLocale: z.enum(["uz", "ru"]) })
+    .object({ fullName: z.string().trim().min(2).max(120), username: optionalUsername, birthDate, phone, preferredLocale: z.enum(["uz", "ru"]) })
     .safeParse(Object.fromEntries(form));
-  if (!parsed.success) return fail("VALIDATION", Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
-  const { data: other } = await createAdminClient().from("profiles").select("id").eq("phone", parsed.data.phone).neq("id", user.id).limit(1).maybeSingle();
-  if (other) return fail("VALIDATION", { phone: "taken" });
+  if (!parsed.success) return fail("VALIDATION", fieldErrors(parsed.error.issues));
+  const clash = await taken(user.id, { username: parsed.data.username, phone: parsed.data.phone });
+  if (Object.keys(clash).length) return fail("VALIDATION", clash);
   const supabase = await createClient();
   const { error } = await supabase
     .from("profiles")
-    .update({ full_name: parsed.data.fullName, phone: parsed.data.phone, preferred_locale: parsed.data.preferredLocale })
+    .update({
+      full_name: parsed.data.fullName,
+      username: parsed.data.username,
+      birth_date: parsed.data.birthDate,
+      phone: parsed.data.phone,
+      preferred_locale: parsed.data.preferredLocale,
+    })
     .eq("id", user.id);
-  if (error) return fail("GENERIC");
+  if (error) return /username/i.test(error.message) ? fail("VALIDATION", { username: "taken" }) : fail("GENERIC");
   revalidatePath("/[locale]/account", "layout");
+  return { ok: true };
+}
+
+/** New customers finish sign-up after their first login: name, @username, optional birthday (and phone for Google accounts). */
+export async function completeSignup(_: unknown, form: FormData): Promise<ActionResult> {
+  const user = await getSessionUser();
+  if (!user) return fail("FORBIDDEN");
+  if (!(await rateLimit("signup", 20, 3600, user.id))) return fail("RATE_LIMITED");
+  const supabase = await createClient();
+  const { data: current } = await supabase.from("profiles").select("phone").eq("id", user.id).single();
+  const optionalPhone = z
+    .string()
+    .trim()
+    .optional()
+    .transform((v, ctx) => (!v ? null : normalizeUzPhone(v) ?? (ctx.addIssue({ code: "custom", message: "phone" }), z.NEVER)));
+  const parsed = z
+    .object({ fullName: z.string().trim().min(2).max(120), username, birthDate, phone: optionalPhone, preferredLocale: z.enum(["uz", "ru"]) })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success) return fail("VALIDATION", fieldErrors(parsed.error.issues));
+  // A phone proven via Telegram is kept; Google accounts may add one here.
+  const newPhone = current?.phone ? null : parsed.data.phone;
+  const clash = await taken(user.id, { username: parsed.data.username, phone: newPhone });
+  if (Object.keys(clash).length) return fail("VALIDATION", clash);
+  const { error } = await supabase
+    .from("profiles")
+    .update({
+      full_name: parsed.data.fullName,
+      username: parsed.data.username,
+      birth_date: parsed.data.birthDate,
+      preferred_locale: parsed.data.preferredLocale,
+      onboarded_at: new Date().toISOString(),
+      ...(newPhone ? { phone: newPhone } : {}),
+    })
+    .eq("id", user.id);
+  if (error) return /username/i.test(error.message) ? fail("VALIDATION", { username: "taken" }) : fail("GENERIC");
+  revalidatePath("/[locale]", "layout");
+  redirect({ href: safeNext(form.get("next")) ?? "/account", locale: parsed.data.preferredLocale });
   return { ok: true };
 }
 

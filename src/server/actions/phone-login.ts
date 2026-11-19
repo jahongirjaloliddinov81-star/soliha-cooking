@@ -4,7 +4,7 @@ import { getLocale } from "next-intl/server";
 import { z } from "zod";
 import { isSupabaseConfigured } from "@/config/env";
 import { redirect } from "@/i18n/navigation";
-import { phoneEmail } from "@/lib/auth/identity";
+import { phoneEmail, safeNext } from "@/lib/auth/identity";
 import { staffHome, type AppRole } from "@/lib/auth/permissions";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -102,11 +102,15 @@ export async function verifyPhoneLogin(requestId: string, code: string, next?: s
   const { error: otpError } = await supabase.auth.verifyOtp({ type: "magiclink", token_hash: tokenHash });
   if (otpError) return { ok: false, error: "generic" };
 
-  const safe = typeof next === "string" && next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : null;
-  if (safe) redirect({ href: safe, locale });
+  const safe = safeNext(next);
   const business = await getBusiness();
   const { data: roles } = await supabase.rpc("my_staff_roles");
   const mine = ((roles ?? []) as { business_id: string; role: AppRole }[]).filter((r) => r.business_id === business?.id).map((r) => r.role);
-  redirect({ href: staffHome(mine) ?? "/account", locale });
+  // Brand-new customer: choose a name and @username first.
+  if (!mine.length) {
+    const { data: me } = await db.from("profiles").select("onboarded_at").eq("email", email).maybeSingle();
+    if (!me?.onboarded_at) redirect({ href: { pathname: "/welcome", query: safe ? { next: safe } : {} }, locale });
+  }
+  redirect({ href: safe ?? staffHome(mine) ?? "/account", locale });
   return undefined;
 }

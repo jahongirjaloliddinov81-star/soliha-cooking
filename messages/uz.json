@@ -100,8 +100,8 @@
     "navigation": "Sahifalar"
   },
   "auth": {
-    "loginTitle": "Hisobga kirish",
-    "loginSubtitle": "Telefon raqamingiz orqali — kod Telegramga keladi. Parol kerak emas.",
+    "loginTitle": "Kirish yoki ro'yxatdan o'tish",
+    "loginSubtitle": "Telefon raqamingizni kiriting — kod Telegramga keladi. Yangi bo'lsangiz, keyin ism va username tanlaysiz.",
     "email": "Email",
     "password": "Parol",
     "submit": "Kirish",
@@ -1131,5 +1131,23 @@
     "pm_cash": "Naqd",
     "pm_card_on_delivery": "Karta",
     "pm_online": "Onlayn"
+  },
+  "welcome": {
+    "eyebrow": "Ro'yxatdan o'tish",
+    "title": "Hisobingizni yarating",
+    "subtitle": "Raqamingiz tasdiqlandi. Endi o'zingiz haqingizda ozgina ma'lumot qoldiring.",
+    "phoneVerified": "{phone} raqami Telegram orqali tasdiqlandi",
+    "fullName": "Ismingiz va familiyangiz",
+    "fullNamePlaceholder": "Malika Karimova",
+    "username": "Foydalanuvchi nomi (username)",
+    "usernameHint": "3–30 belgi: kichik lotin harflari, raqamlar, nuqta yoki pastki chiziq.",
+    "usernameTaken": "Bu username band. Boshqasini tanlang.",
+    "usernameInvalid": "Username noto'g'ri: 3–30 belgi, faqat a–z, 0–9, nuqta va _.",
+    "phoneOptional": "Telefon raqam (ixtiyoriy)",
+    "phoneTaken": "Bu raqam boshqa hisobga biriktirilgan",
+    "birthDate": "Tug'ilgan sana (ixtiyoriy)",
+    "birthDateInvalid": "Sana noto'g'ri",
+    "language": "Til",
+    "submit": "Hisobni yaratish"
   }
 }

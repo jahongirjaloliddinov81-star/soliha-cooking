@@ -1,6 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Container } from "@/components/ui/primitives";
 import { AccountNav } from "@/features/account/account-nav";
+import { redirect } from "@/i18n/navigation";
 import { requirePageUser } from "@/lib/auth/guards";
 import { logoutAction } from "@/server/actions/auth";
 import type { Locale } from "@/i18n/routing";
@@ -11,6 +12,7 @@ export default async function AccountLayout({ children, params }: LayoutProps<"/
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
   const user = await requirePageUser("/account");
+  if (!user.onboarded) redirect({ href: { pathname: "/welcome", query: { next: "/account" } }, locale });
   const t = await getTranslations("account");
   const tn = await getTranslations("nav");
   return (

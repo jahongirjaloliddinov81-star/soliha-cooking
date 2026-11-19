@@ -64,12 +64,25 @@ export async function POST(req: NextRequest) {
         .eq("chat_id", chatId)
         .eq("is_active", true)
         .maybeSingle();
+      const site = publicEnv.siteUrl;
+      const canLink = site.startsWith("https://");
       await telegram("sendMessage", {
         chat_id: chatId,
         parse_mode: "HTML",
         text: known
           ? "✅ Bu chat SOLIHA COOKING bildirishnomalariga ulangan."
-          : `👋 Assalomu alaykum!\n\nBu chat ID: <code>${chatId}</code>\n\nUni Admin panel → Bildirishnomalar → Telegram bo'limiga qo'shing.`,
+          : [
+              "👋 Assalomu alaykum! SOLIHA COOKING botiga xush kelibsiz.",
+              "👋 Здравствуйте! Добро пожаловать в бот SOLIHA COOKING.",
+              "",
+              "🔐 Saytga kirish yoki ro'yxatdan o'tish: saytda telefon raqamingizni kiriting — tasdiqlash kodi shu botga keladi.",
+              "🔐 Вход или регистрация: введите номер телефона на сайте — код придёт в этот бот.",
+              "",
+              `<i>Chat ID: <code>${chatId}</code> (admin uchun)</i>`,
+            ].join("\n"),
+        ...(canLink && !known && update.message.chat.type === "private"
+          ? { reply_markup: { inline_keyboard: [[{ text: "🔐 Kirish / Вход", url: `${site}/login` }], [{ text: "🎂 Menyu / Меню", url: `${site}/menu` }]] } }
+          : {}),
       }).catch(() => undefined);
     }
     return NextResponse.json({ ok: true });

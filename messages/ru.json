@@ -100,8 +100,8 @@
     "navigation": "Разделы"
   },
   "auth": {
-    "loginTitle": "Вход в аккаунт",
-    "loginSubtitle": "По номеру телефона — код придёт в Telegram. Пароль не нужен.",
+    "loginTitle": "Вход или регистрация",
+    "loginSubtitle": "Введите номер телефона — код придёт в Telegram. Если вы новый пользователь, затем выберете имя и username.",
     "email": "Email",
     "password": "Пароль",
     "submit": "Войти",
@@ -1131,5 +1131,23 @@
     "pm_cash": "Наличные",
     "pm_card_on_delivery": "Карта",
     "pm_online": "Онлайн"
+  },
+  "welcome": {
+    "eyebrow": "Регистрация",
+    "title": "Создайте аккаунт",
+    "subtitle": "Номер подтверждён. Осталось немного рассказать о себе.",
+    "phoneVerified": "Номер {phone} подтверждён через Telegram",
+    "fullName": "Имя и фамилия",
+    "fullNamePlaceholder": "Малика Каримова",
+    "username": "Имя пользователя (username)",
+    "usernameHint": "3–30 символов: строчные латинские буквы, цифры, точка или подчёркивание.",
+    "usernameTaken": "Этот username уже занят. Выберите другой.",
+    "usernameInvalid": "Неверный username: 3–30 символов, только a–z, 0–9, точка и _.",
+    "phoneOptional": "Номер телефона (необязательно)",
+    "phoneTaken": "Этот номер привязан к другому аккаунту",
+    "birthDate": "Дата рождения (необязательно)",
+    "birthDateInvalid": "Неверная дата",
+    "language": "Язык",
+    "submit": "Создать аккаунт"
   }
 }

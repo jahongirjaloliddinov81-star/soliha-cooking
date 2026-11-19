@@ -56,7 +56,7 @@ Legend: ✅ done · 🔜 next · ⬜ not started. Each phase ends with: typechec
 - ⬜ End-to-end browser tests
 
 ## Decisions to confirm with the owner
-1. **Customer login method.** Decided: phone number + one-time code in Telegram (own bot, or Telegram Gateway), and Google. No customer passwords or registration form. Staff use login + password.
+1. **Customer login method.** Decided: phone number + one-time code in Telegram (own bot, or Telegram Gateway), and Google. No customer passwords. After the first login a short sign-up step (`/welcome`): name, unique @username, optional birthday. Staff use login + password.
 2. **Online payments** (Payme / Click / Uzum) are hidden until a provider contract exists.
 3. **Delivery** is OFF until delivery zones and fees are entered.
 4. Russian translation of the slogan "TORTlar olami!" is seeded as "Мир тортов!" — editable in Admin → Content.

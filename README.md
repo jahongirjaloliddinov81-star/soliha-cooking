@@ -108,6 +108,7 @@ Customers never register with a password:
   2. *Credentials → Create credentials → OAuth client ID → Web application*.
      Authorized redirect URI: `https://oadqdzxoxzifmdmlxjzi.supabase.co/auth/v1/callback`
   3. Copy the Client ID and Client secret → Supabase → *Authentication → Sign In / Providers → Google* → paste → Enable.
+* **First login = sign-up.** A new customer (phone or Google) is taken to `/welcome` once to enter their name, a unique `@username`, an optional birthday (and an optional phone for Google accounts). They can change these later in *Account → Profile*.
 * **Staff** sign in with the login and password the admin created (small "Staff" link on the login page).
 
 ## SMS (optional)

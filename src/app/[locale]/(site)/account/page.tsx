@@ -25,7 +25,7 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
   const loc = (await getLocale()) as Locale;
   const supabase = await createClient();
   const [{ data: profile }, { data: orders }, { data: cakes }, { data: reservations }] = await Promise.all([
-    supabase.from("profiles").select("full_name, phone, email, preferred_locale").eq("id", user.id).single(),
+    supabase.from("profiles").select("full_name, username, birth_date, phone, email, preferred_locale").eq("id", user.id).single(),
     supabase.from("orders").select("order_number, status, total, tracking_token, created_at").eq("user_id", user.id).not("status", "in", "(delivered,picked_up,cancelled)").order("created_at", { ascending: false }).limit(5),
     supabase.from("custom_cake_requests").select("request_number, status, tracking_token, required_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(5),
     supabase.from("reservations").select("reservation_number, status, tracking_token, starts_at, guests").eq("user_id", user.id).gte("starts_at", sinceYesterday()).order("starts_at").limit(5),
@@ -37,6 +37,8 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/accou
         <h2 className="mb-5 font-display text-2xl font-semibold">{t("profile")}</h2>
         <ProfileForm
           fullName={profile?.full_name ?? ""}
+          username={profile?.username ?? ""}
+          birthDate={profile?.birth_date ?? ""}
           phone={profile?.phone ? formatPhone(profile.phone) : ""}
           email={profile?.email && !isPlaceholderEmail(profile.email) ? profile.email : null}
           preferredLocale={profile?.preferred_locale ?? "uz"}
