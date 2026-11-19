@@ -49,6 +49,17 @@ export class AuthorizationError extends Error {
   }
 }
 
+/** PAGES: require any signed-in user (customer or staff). */
+export async function requirePageUser(returnTo: string): Promise<SessionUser> {
+  const locale = await getLocale();
+  const user = await getSessionUser();
+  if (!user) {
+    redirect({ href: { pathname: "/login", query: { next: returnTo } }, locale });
+    throw new AuthorizationError("unauthenticated");
+  }
+  return user;
+}
+
 /**
  * PAGES: require a capability. Not signed in → login page (then back here);
  * signed in without permission → /forbidden.

@@ -2,17 +2,20 @@ import { ExternalLink, LogOut } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
+import { AdminNavLinks } from "@/features/admin/nav-links";
 import { adminNav } from "@/features/admin/navigation";
+import { createClient } from "@/lib/supabase/server";
 import { Link } from "@/i18n/navigation";
 import { requirePageCapability } from "@/lib/auth/guards";
 import { can } from "@/lib/auth/permissions";
 import { logoutAction } from "@/server/actions/auth";
 import { getBusiness } from "@/server/business";
+import type { Locale } from "@/i18n/routing";
 
 export const metadata = { robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children, params }: LayoutProps<"/[locale]/admin">) {
-  const { locale } = await params;
+  const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
   // Server-side gate for the whole dashboard (each page/action re-checks too).
   const user = await requirePageCapability("dashboard.view", "/admin");
@@ -20,11 +23,24 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const t = await getTranslations("admin");
   const tn = await getTranslations("adminNav");
   const tr = await getTranslations("roles");
-  const items = adminNav.filter((i) => i.available && can(user.roles, i.capability));
+  const db = await createClient();
+  const badge = async (table: string, build: (q: any) => any) => { // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (!business) return 0;
+    const { count } = await build(db.from(table).select("id", { count: "exact", head: true }).eq("business_id", business.id));
+    return count ?? 0;
+  };
+  const [newOrders, newCakes, pendingRes, newMessages] = await Promise.all([
+    can(user.roles, "orders.manage") ? badge("orders", (q) => q.in("status", ["received", "pending_confirmation"])) : 0,
+    can(user.roles, "customCakes.manage") ? badge("custom_cake_requests", (q) => q.in("status", ["new", "accepted"])) : 0,
+    can(user.roles, "reservations.manage") ? badge("reservations", (q) => q.eq("status", "pending")) : 0,
+    can(user.roles, "messages.view") ? badge("contact_messages", (q) => q.is("handled_at", null)) : 0,
+  ]);
+  const badges: Record<string, number> = { "/admin/orders": newOrders, "/admin/custom-cakes": newCakes, "/admin/reservations": pendingRes, "/admin/messages": newMessages };
+  const items = adminNav.filter((i) => can(user.roles, i.capability)).map((i) => ({ href: i.href, icon: i.icon, label: tn(i.labelKey as never), badge: badges[i.href] }));
 
   return (
     <div className="min-h-dvh bg-[#f7f3ee] lg:grid lg:grid-cols-[260px_1fr]">
-      <aside className="border-b border-border bg-chocolate-900 text-chocolate-100 lg:sticky lg:top-0 lg:h-dvh lg:border-b-0">
+      <aside className="border-b border-border bg-chocolate-900 text-chocolate-100 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0">
         <div className="flex items-center justify-between gap-3 p-5 lg:block">
           <Link href="/admin" aria-label={t("title")}>
             <Logo src={business?.settings.logo_url} tone="light" />
@@ -32,15 +48,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
           <p className="hidden text-xs uppercase tracking-[0.2em] text-gold-400 lg:mt-3 lg:block">{t("title")}</p>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-3" aria-label={t("title")}>
-          {items.map((i) => (
-            <Link
-              key={i.href}
-              href={i.href}
-              className="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-chocolate-100 hover:bg-white/10"
-            >
-              {tn(i.labelKey)}
-            </Link>
-          ))}
+          <AdminNavLinks items={items} />
         </nav>
       </aside>
 

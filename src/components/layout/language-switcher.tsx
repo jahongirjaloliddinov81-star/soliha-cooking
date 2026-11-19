@@ -1,7 +1,6 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import { useParams } from "next/navigation";
 import { useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { locales, type Locale } from "@/i18n/routing";
@@ -13,14 +12,13 @@ export function LanguageSwitcher({ tone = "dark", className }: { tone?: "dark" |
   const current = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
-  const params = useParams();
   const [pending, startTransition] = useTransition();
 
   function switchTo(locale: Locale) {
     if (locale === current) return;
     startTransition(() => {
-      // @ts-expect-error -- params are passed through unchanged for dynamic routes
-      router.replace({ pathname, params }, { locale, scroll: false });
+      const query = window.location.search;
+      router.replace(`${pathname}${query}`, { locale, scroll: false });
     });
   }
 

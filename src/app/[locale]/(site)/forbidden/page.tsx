@@ -3,11 +3,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/primitives";
 import { Link } from "@/i18n/navigation";
+import type { Locale } from "@/i18n/routing";
 
 export const metadata = { robots: { index: false } };
 
 export default async function ForbiddenPage({ params }: PageProps<"/[locale]/forbidden">) {
-  const { locale } = await params;
+  const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
   const t = await getTranslations("errors");
   return (

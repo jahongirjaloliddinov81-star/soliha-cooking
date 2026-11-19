@@ -9,8 +9,8 @@ describe("permissions", () => {
     expect(can(["kitchen"], "catalog.manage")).toBe(false);
     expect(can(["kitchen"], "kitchen.updateStatus")).toBe(true);
   });
-  it("only super admins manage staff", () => {
-    expect(can(["admin"], "staff.manage")).toBe(false);
+  it("only admins manage staff", () => {
+    expect(can(["kitchen"], "staff.manage")).toBe(false);
     expect(can(["super_admin"], "staff.manage")).toBe(true);
   });
   it("sends each role to the right home", () => {

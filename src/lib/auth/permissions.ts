@@ -20,8 +20,9 @@ export const capabilities = {
   "content.manage":        ["super_admin", "admin"],
   "settings.manage":       ["super_admin", "admin"],
   "notifications.manage":  ["super_admin", "admin"],
-  "staff.manage":          ["super_admin"],
+  "staff.manage":          ["super_admin", "admin"],   // admins may add order managers, kitchen & couriers only (enforced in actions)
   "audit.view":            ["super_admin", "admin"],
+  "messages.view":         ["super_admin", "admin", "order_manager"],
   "kitchen.view":          ["super_admin", "admin", "order_manager", "kitchen"],
   "kitchen.updateStatus":  ["super_admin", "admin", "order_manager", "kitchen"],
   "delivery.myOrders":     ["delivery"],

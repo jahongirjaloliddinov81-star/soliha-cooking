@@ -67,7 +67,40 @@ Design system preview: http://localhost:3000/design-system
    ```
 3. Go to http://localhost:3000/login and sign in → you land in `/admin`.
 
-Other staff (admins, order managers, kitchen, couriers) will be added from **Admin → Staff** (Phase 5).
+Other staff are created inside the site — no SQL needed (see *Running the business* below).
+
+---
+
+## Running the business (Admin panel)
+
+Sign in at `/login`. Staff land on their own screen automatically: admins → `/admin`, kitchen → `/kitchen`, couriers → `/courier`.
+
+| Task | Where |
+|---|---|
+| **Add a worker** (login + password + role) | Admin → **Staff** → *Add worker*. Give the worker their login and password; they sign in at `/login` by typing the login. *Reset password* creates a new one (shown once). |
+| Roles | **Super admin** – everything · **Admin** – products, settings, staff (except admins) · **Order manager** – orders, cakes, reservations, customers, reviews · **Kitchen** – kitchen board only · **Courier** – own deliveries only |
+| Add products & photos | Admin → **Products** → *Add product* → save → upload photos (first photo = cover) |
+| Categories | Admin → **Categories** (image, order arrows, show in shop / café menu) |
+| Delivery zones, fees, hours | Admin → **Delivery** |
+| Logo, phones, address, working hours, payments | Admin → **Settings** |
+| Homepage / About / Privacy texts | Admin → **Site texts** (empty = built-in text) |
+| Promo codes and homepage banners | Admin → **Discounts** |
+| Remove demo products/orders | Admin → **Settings** → *Remove demo data* |
+
+## Telegram notifications (step by step)
+1. In Telegram open **@BotFather** → `/newbot` → choose a name → copy the **token**.
+2. Vercel → project **soliha-cooking** → *Settings → Environment Variables*, add:
+   * `TELEGRAM_BOT_TOKEN` = the token
+   * `TELEGRAM_WEBHOOK_SECRET` = any long random text (letters/numbers, e.g. 40 characters)
+   * `CRON_SECRET` = another long random text
+   Then *Deployments → ⋯ → Redeploy*.
+3. Admin → **Notifications** → *Connect webhook* → *Check bot* should show ✅.
+4. Write `/start` to your bot (or add the bot to your admins' group and write `/start` there). The bot replies with the **chat ID**.
+5. Admin → Notifications → *Add chat* → paste the chat ID → *Test message*.
+New orders, cake requests, reservations and contact messages now arrive with buttons (Confirm, Preparing, Ready…).
+
+## SMS (optional)
+Set `SMS_PROVIDER=eskiz`, `SMS_API_KEY=your-eskiz-email:your-eskiz-password`, `SMS_SENDER=4546` in Vercel, redeploy, then enable *SMS to customers* in Admin → Notifications.
 
 ---
 
@@ -88,6 +121,4 @@ See [`.env.example`](.env.example). Variables starting with `NEXT_PUBLIC_` are v
 `SUPABASE_SECRET_KEY` and `TELEGRAM_BOT_TOKEN` are server-only and must never be shared.
 
 ## Logo
-Put the official logo in `public/brand/` (e.g. `logo.png`) and set the path in
-`business_settings.logo_url` (Admin → Settings in Phase 5). Until then the business
-name is shown as plain text.
+Upload the official logo in Admin → **Settings** → *Logo* (upload). Until then the business name is shown as plain text.
