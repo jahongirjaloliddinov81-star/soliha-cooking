@@ -90,7 +90,7 @@ export function orderVars(o: OrderForMessage): Record<string, string> {
   };
 }
 
-export function orderKeyboard(orderId: string, status: string) {
+export function orderKeyboard(orderId: string, status: string, fulfillment?: "delivery" | "pickup") {
   const rows: { text: string; callback_data?: string; url?: string }[][] = [
     [{ text: "📄 Buyurtmani ko'rish", url: `${publicEnv.siteUrl}/admin/orders/${orderId}` }],
   ];
@@ -102,6 +102,8 @@ export function orderKeyboard(orderId: string, status: string) {
   }
   if (status === "confirmed") rows.push([{ text: "👩‍🍳 Tayyorlanmoqda", callback_data: `o:preparing:${orderId}` }]);
   if (status === "preparing") rows.push([{ text: "🎉 Tayyor", callback_data: `o:ready:${orderId}` }]);
+  // Pickup orders: close the order when the customer has collected it
+  if (status === "ready" && fulfillment === "pickup") rows.push([{ text: "🛍 Mijoz olib ketdi", callback_data: `o:picked_up:${orderId}` }]);
   return { inline_keyboard: rows };
 }
 

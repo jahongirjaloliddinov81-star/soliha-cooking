@@ -413,7 +413,7 @@ async function authorisedFor(db: Db, business: Business, cq: TgCallback, capabil
   return cq.message!.chat.type === "private" && !chat.staff_user_id && chatId === cq.from.id;
 }
 
-const ORDER_ACTIONS: Record<string, Capability> = { confirmed: "orders.manage", cancelled: "orders.manage", preparing: "kitchen.updateStatus", ready: "kitchen.updateStatus" };
+const ORDER_ACTIONS: Record<string, Capability> = { confirmed: "orders.manage", cancelled: "orders.manage", preparing: "kitchen.updateStatus", ready: "kitchen.updateStatus", picked_up: "orders.manage" };
 const RES_ACTIONS = new Set(["confirmed", "rejected"]);
 
 async function handleCallback(db: Db, business: Business, cq: TgCallback) {

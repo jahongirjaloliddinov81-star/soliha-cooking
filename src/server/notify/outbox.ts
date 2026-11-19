@@ -64,7 +64,7 @@ async function buildTelegram(row: OutboxRow): Promise<{ text: string; reply_mark
     case "order": {
       const o = await loadOrderForMessage(id);
       if (!o) return null;
-      return { text: renderTemplate(tpl, orderVars(o)), reply_markup: row.payload.buttons ? orderKeyboard(o.id, o.status) : undefined };
+      return { text: renderTemplate(tpl, orderVars(o)), reply_markup: row.payload.buttons ? orderKeyboard(o.id, o.status, o.fulfillment) : undefined };
     }
     case "custom_cake": {
       const { data: r } = await db
@@ -202,7 +202,7 @@ export async function refreshTelegramOrderMessage(chatId: number, messageId: num
     text: renderTemplate(tpl, orderVars(o)),
     parse_mode: "HTML",
     disable_web_page_preview: true,
-    reply_markup: orderKeyboard(o.id, o.status),
+    reply_markup: orderKeyboard(o.id, o.status, o.fulfillment),
   }).catch(() => undefined); // message unchanged / too old to edit — not an error for the order
 }
 
