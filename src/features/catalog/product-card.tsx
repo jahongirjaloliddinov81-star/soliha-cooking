@@ -65,7 +65,7 @@ export function ProductCard({ product, favored, priority }: { product: Product; 
         ) : (
           <div className="flex h-full items-center justify-center font-display text-2xl font-black text-gold-500/70">SOLIHA</div>
         )}
-        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+        <div className="absolute left-2.5 right-12 top-2.5 flex flex-wrap gap-1">
           {product.is_new && <span className="rounded-full bg-gold-500 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide text-chocolate-900">{t("new")}</span>}
           {discounted && <span className="rounded-full bg-chocolate-900 px-2.5 py-1 text-[0.68rem] font-bold text-white">-{Math.round((1 - price.current / price.original) * 100)}%</span>}
           {product.is_featured && !product.is_new && <span className="rounded-full bg-white/95 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-wide text-chocolate-900">{t("hit")}</span>}
@@ -85,18 +85,18 @@ export function ProductCard({ product, favored, priority }: { product: Product; 
         <div className="mt-auto pt-4">
           <p className="flex flex-wrap items-baseline gap-x-2">
             {price.from && <span className="text-xs font-semibold text-chocolate-400">{t("from")}</span>}
-            <span className="font-display text-xl font-black">{formatMoney(price.current, locale)}</span>
-            {discounted && <s className="text-sm text-chocolate-300">{formatMoney(price.original, locale)}</s>}
+            <span className="whitespace-nowrap font-display text-lg font-black sm:text-xl">{formatMoney(price.current, locale)}</span>
+            {discounted && <s className="whitespace-nowrap text-xs text-chocolate-300 sm:text-sm">{formatMoney(price.original, locale)}</s>}
           </p>
           <div className="mt-3 flex items-center gap-2">
-            <Link href={href} className="pill h-11 flex-1 justify-center px-4 text-sm">
+            <Link href={href} className="pill h-10 min-w-0 flex-1 justify-center px-3 text-sm sm:h-11">
               {t("details")}
             </Link>
             <button
               type="button"
               onClick={add}
               disabled={!orderable}
-              className="pill-gold size-11 shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
+              className="pill-gold size-10 shrink-0 sm:size-11 disabled:cursor-not-allowed disabled:opacity-40"
               aria-label={t("addToCart")}
             >
               <Plus className="size-5" aria-hidden />

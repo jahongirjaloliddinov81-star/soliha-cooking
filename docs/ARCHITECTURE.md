@@ -154,12 +154,14 @@ Mini App button ──► /tg?to=/path ──► POST /api/telegram/webapp-auth
 
 Tokens live in `src/app/globals.css` (`@theme`). The colour roles:
 
-* **Ivory / cream:** page backgrounds. **White:** cards.
-* **Dark chocolate:** text and dark sections (footer, kitchen).
-* **Burgundy:** primary actions only ("Buyurtma berish").
-* **Champagne gold:** accents only (rules, icons, eyebrows, "Since 2020").
-* **Blush:** soft highlights, used sparingly.
+* **Page:** light warm grey `ivory` (#F4F3F0); every section sits in a **white rounded sheet** (`.sheet`, `PageShell`, `Sheet`).
+* **Gold #DCC38B:** the brand accent — cart button, active states, badges, the gold half of headlines (`TwoTone`, `.tone-gold`).
+* **Ink (token name `burgundy`):** primary buttons and links. **Chocolate scale:** text (neutral warm greys).
+* **Beige (`blush`, `beige`):** pill controls (`.pill`), tiles, form panels.
+* Buttons: `.pill-gold`, `.pill-ink`, `.pill`, or the `Button` component.
 
-Typography: Cormorant Garamond (display), Manrope (UI). Components: `Button` (primary/gold/outline/ghost with a gold sheen on hover), `Card`, `Badge`, `Input`, `Textarea`, `SectionHeading`, `Skeleton`, `Logo`, `Reveal` (scroll animation). Living preview at `/design-system` (development only).
+The historic token names were kept on purpose so existing screens re-themed without rewrites.
+
+Typography: Merriweather 400/700/900 (display, Latin + Cyrillic), Manrope (UI). Components: `Button` (primary/gold/outline/ghost with a gold sheen on hover), `Card`, `Badge`, `Input`, `Textarea`, `SectionHeading`, `Skeleton`, `Logo`, `Reveal` (scroll animation). Living preview at `/design-system` (development only).
 
 **Logo:** the official file goes in `public/brand/` and is set in Admin → Settings. Until then a plain typographic wordmark of the business name is shown — not an invented brand mark.

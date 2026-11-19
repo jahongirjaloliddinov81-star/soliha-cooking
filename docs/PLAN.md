@@ -98,6 +98,20 @@ Legend: ✅ done · 🔜 next · ⬜ not started. Each phase ends with: typechec
 - ⬜ 8G End-to-end tests (Playwright) for website ⇄ Telegram flows
 - ⬜ Online payments (Click / Payme) — needs merchant contract and keys
 
+## Phase 9 — Redesign & content pages (spec: MASTER PROMPT — COMPLETE REDESIGN) 🔜
+Visual language inspired by a modern patisserie site (layout ideas only — no copied photos, logo or copy).
+- ✅ 9A Design system v2: gold `#DCC38B`, ink primary, light page with white rounded sheets, beige pills, two-tone Merriweather headlines; old token names kept so every screen (incl. admin) re-themed
+- ✅ 9B Header (location + phone pills, search overlay, gold cart pill, full-menu drawer) and footer (two-tone phones, Telegram bot QR generated on the server)
+- ✅ 9C Homepage: hero with brand slogans, admin-managed promo carousel (Admin → Discounts → promotions), brand marquee, category tiles, new & popular shelves, custom-cake band, Telegram promo + QR, latest news, catering/careers cards, reviews (hidden when none), location
+- ✅ 9D Catalog: category sidebar with images, restyled filters, new product card (badges, details + add-to-cart)
+- ✅ 9E New pages: About, News & Deals (tabs + detail), Locations (list + map; seeded from the real address — only one branch), Catering (request form), Careers (vacancies + application form), FAQ (6 answers about how the site works)
+- ✅ 9F Migration `…1900_site_content` (additive): news_posts, branches, vacancies, job_applications, catering_requests, faq_items; RLS + server-only request RPCs + Telegram alerts (`catering.request`, `job.application`); tests in `tests/db/site-content.test.ts`
+- ✅ 9G Admin: News, Branches, Vacancies & applications, Catering requests, FAQ (+ nav badges for new requests)
+- ✅ 9H SEO: BreadcrumbList on every new page, FAQPage and Article data, sitemap includes the new pages and news
+- ⬜ English locale — needs the `locale_code` enum + every message translated; deferred (UZ/RU only for now)
+- ⬜ Loyalty programme — not built on purpose: no points/balances are shown until the owner defines real rules (earn rate, redemption, expiry). Architecture note: a `loyalty_ledger` (append-only, per profile) fed by `order completed` would be the safe design.
+- ⬜ Owner content: logo file, real product photos, vacancies, first news/deals, working hours
+
 ## Decisions to confirm with the owner
 1. **Customer login method.** Decided: phone number + one-time code in Telegram (own bot, or Telegram Gateway), and Google. No customer passwords. After the first login a short sign-up step (`/welcome`): name, unique @username, optional birthday. Staff use login + password.
 2. **Online payments** (Payme / Click / Uzum) are hidden until a provider contract exists.

@@ -43,7 +43,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ]);
   const s = business.settings;
   const heroImage = imageUrl(content["home.hero.image"]?.uz) ?? imageUrl(popular[0]?.images[0]?.storage_path);
-  const customImage = imageUrl(content["home.custom_cake.image"]?.uz) ?? imageUrl(gallery.images[0]?.storage_path, "gallery");
+  const customImage = imageUrl(content["home.custom_cake.image"]?.uz) ?? imageUrl(gallery.images[0]?.storage_path, "gallery") ?? imageUrl((popular[1] ?? popular[0])?.images[0]?.storage_path);
   const slides = promos.map((p) => ({ id: p.id, title: tr(p.title, locale), subtitle: p.subtitle ? tr(p.subtitle, locale) : null, image: imageUrl(p.image_path, "brand"), href: p.link_url, demo: p.is_demo }));
 
   return (

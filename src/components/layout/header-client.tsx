@@ -101,19 +101,19 @@ export function HeaderClient({
         </Link>
 
         {city && (
-          <Link href="/locations" className="pill hidden h-11 px-4 text-sm lg:inline-flex">
+          <Link href="/locations" className="pill hidden h-11 px-4 text-sm lg:inline-flex xl:hidden 2xl:inline-flex">
             <MapPin className="size-4 text-gold-600" aria-hidden />
             {city}
           </Link>
         )}
         {phone && (
-          <a href={`tel:${phone}`} className="pill hidden h-11 px-4 text-sm md:inline-flex">
+          <a href={`tel:${phone}`} className="pill hidden h-11 px-4 text-sm md:inline-flex xl:hidden 2xl:inline-flex">
             <Phone className="size-4 text-gold-600" aria-hidden />
             {formatPhone(phone)}
           </a>
         )}
 
-        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 2xl:flex">
+        <nav aria-label="Main" className="mx-auto hidden items-center gap-0.5 xl:flex">
           {primaryNav.map((n) => (
             <Link
               key={n.href}
@@ -129,7 +129,7 @@ export function HeaderClient({
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 2xl:ml-0">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2 xl:ml-0">
           <button type="button" onClick={() => setSearch(true)} className={cn(circle, "hidden sm:inline-flex")} aria-label={tc("search")}>
             <Search className="size-[1.1rem]" aria-hidden />
           </button>

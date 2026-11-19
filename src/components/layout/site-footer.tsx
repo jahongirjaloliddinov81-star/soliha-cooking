@@ -14,7 +14,7 @@ import { botLink } from "@/server/telegram/bot-link";
 import { LanguageSwitcher } from "./language-switcher";
 import { siteNav } from "./site-nav";
 
-const h = "mb-5 text-xs font-bold uppercase tracking-[0.22em] text-chocolate-400";
+const h = "mb-5 font-sans text-xs font-bold uppercase tracking-[0.22em] text-chocolate-400";
 
 /** Two-tone phone number: operator code in gold, the rest in ink. */
 export function TwoTonePhone({ phone, className }: { phone: string; className?: string }) {
@@ -38,7 +38,7 @@ export async function SiteFooter({ business }: { business: Business | null }) {
   const description = content["footer.description"] ? tr(content["footer.description"], locale) : t("description");
 
   return (
-    <footer className="mt-16 px-2 pb-2 sm:px-3 sm:pb-3">
+    <footer className="px-2 py-2 sm:p-3">
       <div className="sheet mx-auto max-w-[90rem] overflow-hidden">
         <div className="grid gap-12 px-6 py-14 sm:px-10 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] lg:px-14">
           <div>
