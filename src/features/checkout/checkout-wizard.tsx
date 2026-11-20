@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Banknote, Check, CreditCard, LocateFixed, MapPin, Store, Truck } from "lucide-react";
+import { Banknote, Check, CreditCard, Gift, LocateFixed, MapPin, Store, Truck } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -68,6 +68,7 @@ export function CheckoutWizard({ config }: { config: CheckoutConfig }) {
   const [pending, start] = useTransition();
   const [quote, setQuote] = useState<Quote | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [usePoints, setUsePoints] = useState(false);
 
   const defaultAddress = config.addresses.find((a) => a.is_default) ?? config.addresses[0];
   const [f, setF] = useState({
@@ -111,7 +112,17 @@ export function CheckoutWizard({ config }: { config: CheckoutConfig }) {
       payment: f.payment,
       discountCode: state.discountCode || undefined,
       note: state.note || undefined,
+      usePoints,
     };
+  }
+
+  /** Re-price with or without bonus points (the server decides how many may be used). */
+  function togglePoints(on: boolean) {
+    setUsePoints(on);
+    start(async () => {
+      const r = await quoteCheckout({ ...input(), usePoints: on });
+      if (r.ok) setQuote(r.data);
+    });
   }
 
   function validate(s: number) {
@@ -367,10 +378,25 @@ export function CheckoutWizard({ config }: { config: CheckoutConfig }) {
                 <dl className="space-y-2 text-sm">
                   <div className="flex justify-between"><dt>{t("subtotal")}</dt><dd>{formatMoney(quote.subtotal, locale)}</dd></div>
                   {quote.discount_amount > 0 && <div className="flex justify-between text-success"><dt>{t("discount")}</dt><dd>−{formatMoney(quote.discount_amount, locale)}</dd></div>}
+                  {!!quote.loyalty_discount && <div className="flex justify-between text-success"><dt>{t("pointsUsed", { points: quote.loyalty?.points ?? 0 })}</dt><dd>−{formatMoney(quote.loyalty_discount, locale)}</dd></div>}
                   {f.fulfillment === "delivery" && <div className="flex justify-between"><dt>{t("deliveryFee")}</dt><dd>{quote.delivery_fee === 0 ? t("free") : formatMoney(quote.delivery_fee, locale)}</dd></div>}
                   {quote.tax_amount > 0 && <div className="flex justify-between"><dt>{t("tax")}</dt><dd>{formatMoney(quote.tax_amount, locale)}</dd></div>}
                   <div className="flex justify-between border-t border-border pt-3 font-display text-2xl font-semibold"><dt>{t("total")}</dt><dd>{formatMoney(quote.total, locale)}</dd></div>
                 </dl>
+                {quote.loyalty?.enabled && (
+                  <div className="rounded-2xl border-2 border-gold-300 bg-gold-50 p-4 text-sm">
+                    <p className="flex items-center gap-2 font-semibold"><Gift className="size-5 text-gold-700" aria-hidden /> {t("pointsBalance", { points: quote.loyalty.balance })}</p>
+                    {quote.loyalty.points > 0 ? (
+                      <label className="mt-3 flex cursor-pointer items-center gap-3">
+                        <input type="checkbox" className="size-5 accent-[var(--color-gold-600)]" checked={usePoints} disabled={pending} onChange={(e) => togglePoints(e.target.checked)} />
+                        <span>{t("usePoints", { points: quote.loyalty.points, amount: formatMoney(quote.loyalty.amount, locale) })}</span>
+                      </label>
+                    ) : (
+                      <p className="mt-1 text-muted">{t("pointsMin", { points: quote.loyalty.min_redeem ?? 0 })}</p>
+                    )}
+                    {!!quote.loyalty.earn_percent && <p className="mt-2 text-xs text-muted">{t("pointsEarnHint", { percent: Number(quote.loyalty.earn_percent) })}</p>}
+                  </div>
+                )}
                 <div className="grid gap-3 rounded-2xl bg-cream p-4 text-sm sm:grid-cols-2">
                   <p><span className="text-muted">{t("customer")}:</span> {f.name}, {f.phone}</p>
                   <p><span className="text-muted">{t("method")}:</span> {f.fulfillment === "delivery" ? t("delivery") : t("pickup")}</p>

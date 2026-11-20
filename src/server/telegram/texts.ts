@@ -37,7 +37,9 @@ const uz = {
   allProducts: "Barcha mahsulotlar",
   menuText: "🎂 <b>Menyu</b>\n\nKategoriyani tanlang — ilova Telegram ichida ochiladi.",
   cartText: "🛒 Savatingiz va buyurtmani rasmiylashtirish ilovada.",
-  customText: "🎨 <b>Maxsus tort</b>\n\nTa'm, shakl, rang, yozuv va namunaviy rasmlarni yuboring — administrator narx taklif qiladi.",
+  customText: "🎨 <b>Maxsus tort</b>\n\nTa'm, shakl, rang, yozuv va namunaviy rasmlarni yuboring — administrator narx taklif qiladi.\n\nShu chatning o'zida savollarga javob berib buyurtma qilishingiz yoki to'liq formani ochishingiz mumkin.",
+  customInChat: "💬 Shu yerda buyurtma berish",
+  cakeExpired: "⏳ Bu so'rov eskirgan. «🎨 Maxsus tort» orqali qaytadan boshlang.",
   cafeText: "🍽 <b>Kafe menyusi</b> — desertlar, pishiriqlar va ichimliklar.",
   reserveText: "📅 <b>Stol band qilish</b>\n\nSana, vaqt va mehmonlar sonini tanlang — faqat bo'sh vaqtlar ko'rsatiladi.",
   // account
@@ -114,7 +116,9 @@ const ru: typeof uz = {
   allProducts: "Все продукты",
   menuText: "🎂 <b>Меню</b>\n\nВыберите категорию — приложение откроется внутри Telegram.",
   cartText: "🛒 Корзина и оформление заказа — в приложении.",
-  customText: "🎨 <b>Торт на заказ</b>\n\nУкажите вкус, форму, цвета, надпись и пришлите фото-примеры — администратор предложит цену.",
+  customText: "🎨 <b>Торт на заказ</b>\n\nУкажите вкус, форму, цвета, надпись и пришлите фото-примеры — администратор предложит цену.\n\nМожно оформить прямо в этом чате, ответив на вопросы, или открыть полную форму.",
+  customInChat: "💬 Оформить прямо здесь",
+  cakeExpired: "⏳ Эта заявка устарела. Начните заново через «🎨 Торт на заказ».",
   cafeText: "🍽 <b>Меню кафе</b> — десерты, выпечка и напитки.",
   reserveText: "📅 <b>Бронь стола</b>\n\nВыберите дату, время и число гостей — показываются только свободные слоты.",
   needLink:

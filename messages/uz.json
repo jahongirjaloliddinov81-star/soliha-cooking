@@ -321,7 +321,8 @@
     "news": "Yangiliklar",
     "branches": "Filiallar",
     "careers": "Vakansiyalar",
-    "faq": "Savol-javob"
+    "faq": "Savol-javob",
+    "loyalty": "Bonus dasturi"
   },
   "designSystem": {
     "title": "Dizayn tizimi",
@@ -521,7 +522,12 @@
     "expected": "Taxminiy vaqt",
     "confirmNote": "«Buyurtmani tasdiqlash» tugmasini bosganingizdan so'ng buyurtma qabul qilinadi va administrator uni tasdiqlaydi.",
     "emptyCart": "Savatingiz bo'sh",
-    "toMenu": "Menyuga o'tish"
+    "toMenu": "Menyuga o'tish",
+    "pointsUsed": "Bonus ballar ({points})",
+    "pointsBalance": "Sizda {points} bonus ball bor",
+    "usePoints": "{points} ballni ishlatish (−{amount})",
+    "pointsMin": "Ballarni ishlatish uchun kamida {points} ball kerak",
+    "pointsEarnHint": "Bu buyurtmadan {percent}% ball qaytadi"
   },
   "tracking": {
     "thanksTitle": "Rahmat! Buyurtmangiz qabul qilindi",
@@ -586,7 +592,8 @@
     "reviewSent": "Sharhingiz yuborildi. Rahmat!",
     "reviewPending": "Tekshirilmoqda",
     "reviewApproved": "Chop etildi",
-    "reviewRejected": "Rad etildi"
+    "reviewRejected": "Rad etildi",
+    "nav_loyalty": "Bonus ballar"
   },
   "notifications": {
     "title": "Bildirishnomalar",
@@ -1208,7 +1215,36 @@
     "cat_confirmed": "Kelishildi",
     "cat_closed": "Yopildi",
     "ev_catering_request": "Keytering so'rovi",
-    "ev_job_application": "Ishga ariza"
+    "ev_job_application": "Ishga ariza",
+    "loyalty": "Bonus dasturi",
+    "loyaltyHint": "Mijozlar har buyurtmadan ball to'playdi va keyingi buyurtmada ishlatadi. Qoidalarni belgilab, keyin yoqing.",
+    "loyaltyRules": "Qoidalar",
+    "loyaltyEnabled": "Holati",
+    "loyaltyOn": "Yoqilgan",
+    "loyaltyOff": "O'chirilgan",
+    "earnPercent": "Qaytariladigan foiz (%)",
+    "earnPercentHint": "Buyurtma summasidan necha foiz ball qaytadi",
+    "pointValue": "1 ball qiymati (so'm)",
+    "pointValueHint": "Odatda 1 ball = 1 so'm",
+    "minRedeem": "Ishlatish uchun minimal ball",
+    "maxRedeem": "Buyurtmaning maksimal qismi (%)",
+    "maxRedeemHint": "Ball bilan to'lash mumkin bo'lgan eng katta ulush",
+    "birthdayBonus": "Tug'ilgan kun sovg'asi (ball)",
+    "birthdayBonusHint": "0 — sovg'a berilmaydi",
+    "expireDays": "Ballar kuyishi (kun)",
+    "expireDaysHint": "Bo'sh — ballar kuymaydi",
+    "rulesNote": "Qo'shimcha izoh",
+    "adjustPoints": "Ballarni qo'lda o'zgartirish",
+    "points": "Ball",
+    "reason": "Sabab",
+    "loyaltyHistory": "So'nggi harakatlar",
+    "lk_earn": "To'plandi",
+    "lk_redeem": "Ishlatildi",
+    "lk_refund": "Qaytarildi",
+    "lk_reverse": "Bekor qilindi",
+    "lk_birthday": "Tug'ilgan kun",
+    "lk_adjust": "Tuzatish",
+    "lk_expire": "Kuydi"
   },
   "k": {
     "accept": "Qabul qildim",
@@ -1406,5 +1442,27 @@
     "askTitle": "Javob topmadingizmi?",
     "askText": "Bizga yozing yoki qo'ng'iroq qiling — yordam beramiz.",
     "askCta": "Bog'lanish"
+  },
+  "loyalty": {
+    "title": "Bonus ballarim",
+    "soonTitle": "Bonus dasturi tez orada",
+    "soonText": "Tez orada har bir buyurtmadan ball to'plab, keyingi xaridlarda ishlata olasiz.",
+    "balanceKept": "Sizdagi {points} ball saqlanib qoladi.",
+    "pointsWorth": "≈ {amount}",
+    "spend": "Buyurtma berishda ishlatish",
+    "rulesTitle": "Qoidalar",
+    "ruleEarn": "Har bir yetkazilgan yoki olib ketilgan buyurtmadan {percent}% ball qaytadi.",
+    "ruleRedeem": "Kamida {min} ball bo'lsa, buyurtmaning {percent}% gacha qismini ball bilan to'lash mumkin (1 ball = {value}).",
+    "ruleBirthday": "Tug'ilgan kuningizda {points} sovg'a ball.",
+    "ruleExpire": "{days} kun buyurtma bo'lmasa, ballar kuyadi.",
+    "history": "Tarix",
+    "empty": "Hali ball harakatlari yo'q.",
+    "kind_earn": "To'plandi",
+    "kind_redeem": "Ishlatildi",
+    "kind_refund": "Qaytarildi",
+    "kind_reverse": "Bekor qilindi",
+    "kind_birthday": "Tug'ilgan kun sovg'asi",
+    "kind_adjust": "Administrator tuzatishi",
+    "kind_expire": "Muddati tugadi"
   }
 }

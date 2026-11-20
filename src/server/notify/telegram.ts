@@ -121,3 +121,13 @@ export function reservationKeyboard(id: string, status: string) {
   }
   return { inline_keyboard: rows };
 }
+
+/** Download a file the user sent to the bot (photos for custom-cake requests). */
+export async function downloadTelegramFile(fileId: string, maxBytes: number): Promise<{ bytes: Uint8Array; path: string } | null> {
+  const file = await telegram<{ file_path?: string; file_size?: number }>("getFile", { file_id: fileId });
+  if (!file.file_path || (file.file_size ?? 0) > maxBytes) return null;
+  const res = await fetch(`https://api.telegram.org/file/bot${serverEnv.telegramBotToken}/${file.file_path}`, { signal: AbortSignal.timeout(20_000) });
+  if (!res.ok) return null;
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  return bytes.byteLength <= maxBytes ? { bytes, path: file.file_path } : null;
+}

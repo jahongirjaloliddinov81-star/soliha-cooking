@@ -142,6 +142,13 @@ Mini App button ──► /tg?to=/path ──► POST /api/telegram/webapp-auth
 * **Mini App frames** — `frame-ancestors` allows Telegram only. Telegram's mobile and desktop apps open the Mini App in
   their own web view; on web.telegram.org (an iframe) browsers may block the session cookie.
 
+### Custom cake in the chat
+`cake-flow.ts` is a pure state machine (no I/O, unit-tested); `cake-bot.ts` stores its state in
+`telegram_conversations` (server-only, expires after 2 h), downloads photos with `getFile`, uploads them
+to `custom-cake-references/<business>/telegram/`, and calls `create_custom_cake_request` with
+`cakeRequestPayload()` — the same function and payload shape as the website form. Callback data `cc:*`;
+any menu command leaves the conversation.
+
 ## 7. Internationalisation
 
 * URL: Uzbek `/…` (default), Russian `/ru/…`. Choice stored in `NEXT_LOCALE` cookie for one year.

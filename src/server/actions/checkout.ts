@@ -43,6 +43,7 @@ const checkoutSchema = z
     payment: z.enum(["cash", "card_on_delivery", "online"]),
     discountCode: z.string().trim().max(32).optional(),
     note: z.string().trim().max(1000).optional(),
+    usePoints: z.boolean().optional(),
   })
   .superRefine((v, ctx) => {
     if (v.fulfillment === "delivery") {
@@ -52,8 +53,12 @@ const checkoutSchema = z
   });
 
 export type CheckoutInput = z.input<typeof checkoutSchema>;
+export type LoyaltyQuote = { enabled: boolean; balance: number; points: number; amount: number; min_redeem?: number; earn_percent?: number; point_value?: number };
 export type Quote = {
   subtotal: number; discount_amount: number; delivery_fee: number; tax_amount: number; total: number;
+  /** Bonus points this order may use (applied only when the customer ticks the box). */
+  loyalty?: LoyaltyQuote;
+  loyalty_discount?: number;
   estimated_ready_at: string;
   lines: { product_id: string; variant_id: string | null; name: I18nText; variant: I18nText | null; unit_price: number; quantity: number; line_total: number }[];
 };
@@ -80,6 +85,7 @@ async function payload(v: z.output<typeof checkoutSchema>) {
     discount_code: v.discountCode || null,
     note: v.note || null,
     items: v.items.map((i) => ({ product_id: i.productId, variant_id: i.variantId, quantity: i.quantity, note: i.note ?? null })),
+    use_points: v.usePoints === true,
   };
 }
 
@@ -92,9 +98,23 @@ export async function quoteCheckout(input: CheckoutInput): Promise<ActionResult<
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", fieldErrors(parsed.error));
   if (!(await rateLimit("quote", 120, 600))) return fail("RATE_LIMITED");
-  const { data, error } = await createAdminClient().rpc("quote_order", { p: await payload(parsed.data) });
+  const p = await payload(parsed.data);
+  const db = createAdminClient();
+  const { data, error } = await db.rpc("quote_order", { p });
   if (error) return fail(toBusinessError(error));
-  return { ok: true, data: data as Quote };
+  const quote = data as Quote;
+  if (p.user_id) {
+    const { data: lq } = await db.rpc("loyalty_quote", { p_business: p.business_id, p_user: p.user_id, p_goods: quote.subtotal - quote.discount_amount });
+    const loyalty = lq as LoyaltyQuote | null;
+    if (loyalty?.enabled) {
+      quote.loyalty = loyalty;
+      if (p.use_points && loyalty.amount > 0) {
+        quote.loyalty_discount = loyalty.amount;
+        quote.total -= loyalty.amount;
+      }
+    }
+  }
+  return { ok: true, data: quote };
 }
 
 /** Quick discount check from the cart page (pickup pricing, no customer data needed). */
@@ -113,7 +133,8 @@ export async function placeOrderAction(input: CheckoutInput): Promise<ActionResu
   const parsed = checkoutSchema.safeParse(input);
   if (!parsed.success) return fail("VALIDATION", fieldErrors(parsed.error));
   if (!(await rateLimit("checkout", 8, 600, parsed.data.phone))) return fail("RATE_LIMITED");
-  const { data, error } = await createAdminClient().rpc("place_order", { p: await payload(parsed.data) });
+  // Same as place_order; additionally pays part of the order with bonus points when asked.
+  const { data, error } = await createAdminClient().rpc("place_order_with_points", { p: await payload(parsed.data) });
   if (error) return fail(toBusinessError(error));
   const r = data as { order_number: string; tracking_token: string };
   after(() => processOutbox({ limit: 10 })); // Telegram to admins right away (retried if it fails)

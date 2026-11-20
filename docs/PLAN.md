@@ -95,7 +95,7 @@ Legend: ✅ done · 🔜 next · ⬜ not started. Each phase ends with: typechec
 - ✅ 8F Marketing broadcast (Admin → Notifications) only to customers with `notify_marketing = true`, through the outbox
 - ✅ Admin live notification centre: bell with counts (orders, cakes, reservations, messages), instant toast + chime (Realtime), tab title count
 - ✅ Fixes: mobile menu rendered in body (was trapped by header blur), logos link to the main page, kitchen sound preference no longer touches storage on the server
-- ⬜ 8G End-to-end tests (Playwright) for website ⇄ Telegram flows
+- ✅ 8G Website ⇄ Telegram integration tests: `tests/db/telegram-cake.test.ts` (chat order → same DB function as the website → tracking page, account, staff alert, quote notification; DB stays the final guard) and `src/server/telegram/cake-bot.test.ts` (bot with Telegram + DB faked: state between messages, photo upload, cancel, disabled, errors). Browser (Playwright) smoke tests still open
 - ⬜ Online payments (Click / Payme) — needs merchant contract and keys
 
 ## Phase 9 — Redesign & content pages (spec: MASTER PROMPT — COMPLETE REDESIGN) 🔜
@@ -109,7 +109,8 @@ Visual language inspired by a modern patisserie site (layout ideas only — no c
 - ✅ 9G Admin: News, Branches, Vacancies & applications, Catering requests, FAQ (+ nav badges for new requests)
 - ✅ 9H SEO: BreadcrumbList on every new page, FAQPage and Article data, sitemap includes the new pages and news
 - ⬜ English locale — needs the `locale_code` enum + every message translated; deferred (UZ/RU only for now)
-- ⬜ Loyalty programme — not built on purpose: no points/balances are shown until the owner defines real rules (earn rate, redemption, expiry). Architecture note: a `loyalty_ledger` (append-only, per profile) fed by `order completed` would be the safe design.
+- ✅ 9I Loyalty programme (migration `…2000_loyalty`), **OFF until the owner switches it on** in Admin → Loyalty. Append-only `loyalty_ledger`; earn % on delivered/picked-up orders, refund/reverse on cancel, redeem at checkout (`place_order_with_points`, min balance + max % of order), optional birthday bonus and inactivity expiry (daily cron), manual staff adjustments; customer page `/account/loyalty`; tests `tests/db/loyalty.test.ts`
+- ✅ 9J Custom-cake order inside the Telegram chat (migration `…2100_telegram_conversations`): step-by-step questions (type, flavour, date, time, size, inscription, up to 6 photos, phone, pickup/delivery) → same `create_custom_cake_request` as the website; Mini App form still available
 - ⬜ Owner content: logo file, real product photos, vacancies, first news/deals, working hours
 
 ## Decisions to confirm with the owner

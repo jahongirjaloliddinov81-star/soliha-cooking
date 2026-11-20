@@ -32,6 +32,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/branches", labelKey: "branches", capability: "content.manage", icon: "map" },
   { href: "/admin/careers", labelKey: "careers", capability: "content.manage", icon: "briefcase" },
   { href: "/admin/faq", labelKey: "faq", capability: "content.manage", icon: "help" },
+  { href: "/admin/loyalty", labelKey: "loyalty", capability: "settings.manage", icon: "gift" },
   { href: "/admin/notifications", labelKey: "notifications", capability: "notifications.manage", icon: "bell" },
   { href: "/admin/staff", labelKey: "staff", capability: "staff.manage", icon: "shield" },
   { href: "/admin/settings", labelKey: "settings", capability: "settings.manage", icon: "settings" },

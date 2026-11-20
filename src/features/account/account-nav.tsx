@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Heart, KeyRound, MapPin, MessageSquareHeart, Package, UserRound } from "lucide-react";
+import { Bell, Gift, Heart, KeyRound, MapPin, MessageSquareHeart, Package, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/account", key: "overview", icon: UserRound },
   { href: "/account/orders", key: "orders", icon: Package },
+  { href: "/account/loyalty", key: "loyalty", icon: Gift },
   { href: "/account/favorites", key: "favorites", icon: Heart },
   { href: "/account/addresses", key: "addresses", icon: MapPin },
   { href: "/account/notifications", key: "notifications", icon: Bell },

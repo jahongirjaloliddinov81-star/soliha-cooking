@@ -15,6 +15,8 @@ import {
   ensureAccount, getAccountByTgUser, linkAccount, staffRolesOf, consumeLinkToken, type TgAccount, type TgFrom,
 } from "./accounts";
 import { botLang, KEYBOARD_ACTIONS, T, type BotLang } from "./texts";
+import { clearCake, loadCake, runCake } from "./cake-bot";
+import { cakeTexts } from "./cake-flow";
 import { deliveryMessage, kitchenMessage } from "./work-messages";
 
 export type TgMessage = {
@@ -22,7 +24,8 @@ export type TgMessage = {
   chat: { id: number; type: string; title?: string };
   text?: string;
   from?: TgFrom;
-  contact?: { phone_number: string; user_id?: number };
+  contact?: { phone_number: string; user_id?: number; first_name?: string };
+  photo?: { file_id: string; file_size?: number; width?: number; height?: number }[];
 };
 export type TgCallback = { id: string; data?: string; from: TgFrom; message?: { message_id: number; chat: { id: number; type: string } } };
 export type TgUpdate = { update_id: number; message?: TgMessage; callback_query?: TgCallback };
@@ -96,6 +99,13 @@ async function handleMessage(db: Db, business: Business, msg: TgMessage) {
       .limit(1)
       .maybeSingle();
     if (pendingLogin.data) return handlePhoneLogin(db, msg);
+    // Phone step of the custom-cake conversation (only the sender's own contact counts)
+    if (msg.contact.user_id === msg.from.id) {
+      const acc = await ensureAccount(business.id, msg.from, msg.chat.id, botLang(msg.from.language_code));
+      if (acc && (await runCake(db, business, acc, msg.chat.id, mainKeyboard(acc.language), { kind: "contact", phone: msg.contact.phone_number, name: msg.contact.first_name }))) {
+        return linkByContact(business, msg, { quiet: true });
+      }
+    }
     return linkByContact(business, msg);
   }
 
@@ -117,10 +127,29 @@ async function handleMessage(db: Db, business: Business, msg: TgMessage) {
   }
 
   const command = text.startsWith("/") ? text.slice(1).split(/[\s@]/)[0].toLowerCase() : KEYBOARD_ACTIONS[text];
+
+  // Custom-cake conversation in progress: free text and photos belong to it;
+  // any menu command leaves it.
+  if (text === cakeTexts(lang).cancel || command === "cancel") {
+    if (await runCake(db, business, account, msg.chat.id, mainKeyboard(account.language), { kind: "choice", value: "x" })) return;
+  }
+  if (command && command !== "customcake") {
+    await clearCake(db, business, account.tg_user_id);
+  } else if (!command) {
+    const photo = msg.photo?.at(-1);
+    const input = photo ? { kind: "photo" as const, fileId: photo.file_id, size: photo.file_size ?? 0 } : text ? { kind: "text" as const, text } : null;
+    if (input && (await runCake(db, business, account, msg.chat.id, mainKeyboard(account.language), input))) return;
+  }
+
   switch (command) {
     case "menu": return showMenu(db, business, msg.chat.id, lang);
     case "cart": return send(msg.chat.id, t.cartText, { reply_markup: { inline_keyboard: [[webAppButton(t.openCart, "/cart")]] } });
-    case "customcake": return send(msg.chat.id, t.customText, { reply_markup: { inline_keyboard: [[webAppButton(t.openCustom, "/custom-cake")]] } });
+    case "customcake":
+      // Order right here in the chat, or open the full form (with more options) in the Mini App
+      if (await loadCake(db, business, account.tg_user_id)) await clearCake(db, business, account.tg_user_id);
+      return send(msg.chat.id, t.customText, {
+        reply_markup: { inline_keyboard: [[{ text: t.customInChat, callback_data: "cc:start" }], [webAppButton(t.openCustom, "/custom-cake")]] },
+      });
     case "cafe": return send(msg.chat.id, t.cafeText, { reply_markup: { inline_keyboard: [[webAppButton(t.openCafe, "/cafe-menu")]] } });
     case "reservation": return send(msg.chat.id, t.reserveText, { reply_markup: { inline_keyboard: [[webAppButton(t.openReserve, "/reservation")]] } });
     case "orders": return showOrders(db, business, account);
@@ -270,7 +299,7 @@ function askToLink(account: TgAccount) {
 // =============================================================================
 // Linking (verified phone, website token, staff token, group token)
 // =============================================================================
-async function linkByContact(business: Business, msg: TgMessage) {
+async function linkByContact(business: Business, msg: TgMessage, opts: { quiet?: boolean } = {}) {
   const from = msg.from!;
   const lang = botLang(from.language_code);
   const account = await ensureAccount(business.id, from, msg.chat.id, lang);
@@ -283,7 +312,7 @@ async function linkByContact(business: Business, msg: TgMessage) {
   if (!user) return;
   await createAdminClient().from("telegram_phone_links").upsert({ phone, chat_id: msg.chat.id, tg_user_id: from.id, linked_at: new Date().toISOString() }, { onConflict: "phone" });
   await linkAccount(business.id, from, msg.chat.id, user.userId);
-  await send(msg.chat.id, t.linked, { reply_markup: mainKeyboard(account?.language ?? lang) });
+  if (!opts.quiet) await send(msg.chat.id, t.linked, { reply_markup: mainKeyboard(account?.language ?? lang) });
 }
 
 async function linkCustomerToken(business: Business, msg: TgMessage, account: TgAccount, token: string) {
@@ -445,6 +474,17 @@ async function handleCallback(db: Db, business: Business, cq: TgCallback) {
     await db.from("telegram_accounts").update({ notify_orders: account.notify_orders, notify_marketing: account.notify_marketing }).eq("id", account.id);
     await answer(t.saved);
     return showProfile(db, account, cq.message.message_id);
+  }
+  if (kind === "cc") {
+    const account = await getAccountByTgUser(business.id, cq.from.id);
+    if (!account || cq.message.chat.id !== account.chat_id) return answer("—");
+    await answer("✓");
+    // drop the buttons of the answered question so old buttons can't be pressed twice
+    telegram("editMessageReplyMarkup", { chat_id: cq.message.chat.id, message_id: cq.message.message_id, reply_markup: { inline_keyboard: [] } }).catch(() => undefined);
+    if (action === "start") return void (await runCake(db, business, account, cq.message.chat.id, mainKeyboard(account.language), "start"));
+    const handled = await runCake(db, business, account, cq.message.chat.id, mainKeyboard(account.language), { kind: "choice", value: cq.data.slice(3) });
+    if (!handled) await send(cq.message.chat.id, T(account.language).cakeExpired);
+    return;
   }
   if (kind === "adm") {
     const account = await getAccountByTgUser(business.id, cq.from.id);
