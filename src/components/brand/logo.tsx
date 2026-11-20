@@ -19,14 +19,15 @@ export function Logo({
   priority?: boolean;
 }) {
   if (src) {
+    // The official logo is a round badge: always shown as a circle with a soft gold ring.
     return (
       <Image
         src={src}
         alt="SOLIHA COOKING"
-        width={180}
-        height={64}
+        width={128}
+        height={128}
         priority={priority}
-        className={cn("h-12 w-auto object-contain", className)}
+        className={cn("size-12 rounded-full object-cover shadow-[0_2px_10px_-2px_rgb(185_156_92/0.55)] ring-2 ring-gold-200/80", className)}
       />
     );
   }

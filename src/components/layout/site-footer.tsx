@@ -42,7 +42,7 @@ export async function SiteFooter({ business }: { business: Business | null }) {
       <div className="sheet mx-auto max-w-[90rem] overflow-hidden">
         <div className="grid gap-12 px-6 py-14 sm:px-10 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr] lg:px-14">
           <div>
-            <Logo src={s?.logo_url} />
+            <Logo src={s?.logo_url} className="size-28" />
             {s?.tagline && <p className="mt-5 font-display text-xl font-bold">{tr(s.tagline, locale)}</p>}
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-chocolate-500">{description}</p>
             <div className="mt-6 flex flex-wrap items-center gap-2">

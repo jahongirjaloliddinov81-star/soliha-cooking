@@ -7,7 +7,7 @@ import { BrandStatement, CategoryTiles, CustomCakeBand, DuoPromos, HomeHero, New
 import type { Locale } from "@/i18n/routing";
 import { imageUrl } from "@/lib/images";
 import { tr } from "@/lib/i18n/text";
-import { localBusinessJsonLd } from "@/lib/seo";
+import { localBusinessJsonLd, websiteJsonLd } from "@/lib/seo";
 import { getBusiness } from "@/server/business";
 import { getApprovedReviews, getCategories, getContent, getGallery, getProducts, getPromotions } from "@/server/catalog";
 import { getNews } from "@/server/content";
@@ -48,13 +48,13 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd(business, locale)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify([localBusinessJsonLd(business, locale), websiteJsonLd(business.name, locale)]) }} />
       <HomeHero
         title={content["home.hero.title"] ? tr(content["home.hero.title"], locale) : t("heroTitle")}
         subtitle={content["home.hero.subtitle"] ? tr(content["home.hero.subtitle"], locale) : t("slogan")}
         since={s.established_year}
         image={heroImage}
-        logo={s.logo_url ? <Logo src={s.logo_url} className="h-16" priority /> : null}
+        logo={s.logo_url ? <Logo src={s.logo_url} className="size-20 sm:size-24" /> : null}
       />
       {slides.length > 0 && (
         <Sheet inner="p-3 sm:p-3 lg:p-3">

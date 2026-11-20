@@ -49,13 +49,17 @@ export function localBusinessJsonLd(b: Business, locale: Locale) {
   const hours = Object.entries(s.working_hours ?? {})
     .filter(([, h]) => h && !h.closed && h.open && h.close)
     .map(([d, h]) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: DAY_MAP[d as keyof typeof DAY_MAP], opens: h!.open, closes: h!.close }));
+  const abs = (u: string | null) => (u && u.startsWith("/") ? `${publicEnv.siteUrl}${u}` : u);
+  const logo = s.logo_url ? `${publicEnv.siteUrl}/brand/logo-square.jpg` : undefined;
   return {
     "@context": "https://schema.org",
     "@type": "Bakery",
+    "@id": `${publicEnv.siteUrl}/#business`,
     name: b.name,
     url: localeUrl("/", locale),
     telephone: s.phones[0],
-    image: s.logo_url ? imageUrl(s.logo_url, "brand") : undefined,
+    logo,
+    image: logo ?? (s.logo_url ? abs(imageUrl(s.logo_url, "brand")) : undefined),
     servesCuisine: "Desserts",
     priceRange: "$$",
     address: s.address
@@ -87,5 +91,19 @@ export function productJsonLd(p: Product, locale: Locale, price: number) {
     ...(p.rating_count > 0 && p.rating_avg
       ? { aggregateRating: { "@type": "AggregateRating", ratingValue: p.rating_avg, reviewCount: p.rating_count } }
       : {}),
+  };
+}
+
+/** WebSite entity: tells Google the site name to show next to the logo in results. */
+export function websiteJsonLd(name: string, locale: Locale) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "@id": `${publicEnv.siteUrl}/#website`,
+    name,
+    alternateName: ["SOLIHACOOKING", "Soliha Cooking", "solihacooking.uz"],
+    url: localeUrl("/", locale),
+    inLanguage: locale === "ru" ? "ru-RU" : "uz-UZ",
+    publisher: { "@id": `${publicEnv.siteUrl}/#business` },
   };
 }

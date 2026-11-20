@@ -9,6 +9,8 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The social preview image reads the logo from disk at request time
+  outputFileTracingIncludes: { "/[locale]/opengraph-image": ["./public/brand/logo.png", "./node_modules/@fontsource/merriweather/files/merriweather-{latin,cyrillic}-{700,900}-normal.woff"] },
   // Tailwind CSS v4 compiled natively by Turbopack
   turbopack: {
     rules: {

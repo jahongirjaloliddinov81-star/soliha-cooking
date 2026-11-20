@@ -10,7 +10,7 @@ export async function SiteHeader({ business }: { business: Business | null }) {
   const accountHref = !user ? "/login" : (staffHome(user.roles) ?? "/account");
   return (
     <HeaderClient
-      logo={<Logo src={business?.settings.logo_url} priority />}
+      logo={<Logo src={business?.settings.logo_url} className="size-12 sm:size-14" priority />}
       phone={business?.settings.phones[0]}
       city={business ? (locale === "ru" ? "Учкурган" : "Uchqo'rg'on") : undefined}
       signedIn={!!user}

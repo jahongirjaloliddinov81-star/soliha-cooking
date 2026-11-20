@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
 }
 
 export const viewport: Viewport = {
-  themeColor: "#FAF6F0",
+  themeColor: "#F4F3F0",
   width: "device-width",
   initialScale: 1,
 };
