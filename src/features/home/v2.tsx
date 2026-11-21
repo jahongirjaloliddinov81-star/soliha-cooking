@@ -40,8 +40,9 @@ export async function HomeHero({ title, subtitle, since, image, logo }: { title:
   const slogans = [t("sloganHalal"), t("sloganQuality"), t("sloganChoice")];
   return (
     <Sheet inner="py-10 sm:py-14 lg:py-16">
+      {/* Hero is visible straight away (no fade-in): search, ad and link previews screenshot it before scripts run. */}
       <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_1fr]">
-        <Reveal>
+        <div>
           {logo && <div className="mb-6">{logo}</div>}
           <p className="inline-flex items-center gap-3 text-xs font-bold uppercase tracking-[0.28em] text-chocolate-400">
             <span className="h-px w-10 bg-gold-500" />
@@ -66,8 +67,8 @@ export async function HomeHero({ title, subtitle, since, image, logo }: { title:
               <Cake className="size-5" aria-hidden /> {t("customCta")}
             </Link>
           </div>
-        </Reveal>
-        <Reveal delay={0.1} className="relative">
+        </div>
+        <div className="relative">
           <div className="relative aspect-[4/4.2] overflow-hidden rounded-[2rem] bg-beige sm:aspect-[5/4.4] lg:aspect-[4/4.4]">
             {image ? (
               <Image src={image} alt="" fill priority sizes="(min-width:1024px) 45vw, 100vw" className="object-cover" />
@@ -82,7 +83,7 @@ export async function HomeHero({ title, subtitle, since, image, logo }: { title:
           <div className="absolute -top-4 right-5 hidden items-center gap-2 rounded-full bg-chocolate-900 px-5 py-3 text-sm font-bold text-white shadow-lift sm:flex">
             <Star className="size-4 fill-gold-500 text-gold-500" aria-hidden /> {t("sloganQuality")}
           </div>
-        </Reveal>
+        </div>
       </div>
     </Sheet>
   );
