@@ -33,8 +33,8 @@ const nextConfig: NextConfig = {
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          // Only Telegram (Mini App on web.telegram.org) may embed the site; everyone else is refused.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org" },
+          // Only Telegram (Mini App on web.telegram.org) and the owner's portfolio may embed the site; everyone else is refused.
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org https://jahongir-jaloliddinov.vercel.app" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
         ],
       },
